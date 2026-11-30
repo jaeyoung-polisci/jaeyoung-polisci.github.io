@@ -68,7 +68,7 @@ show_date: false
 
 <p class="contact-intro">If you came across my research and something caught your eye, whether it is the politics of foreign aid, how governments talk about the aid they receive, or an idea for a collaboration, please feel free to reach out.</p>
 
-<p class="contact-intro">My fieldwork in the Philippines, interviewing government officials and donor representatives, was possible in large part because political scientists who work on the Philippines generously met with me when I reached out out of the blue, and guided me through every step. I would love to pay that kindness forward, so if you are preparing fieldwork of your own or simply have questions about it, those conversations are very welcome too. I would be delighted to set up a short call and chat!</p>
+<p class="contact-intro">My fieldwork in the Philippines, interviewing government officials and donor representatives, was possible in large part because political scientists who work on the Philippines generously met with me when I contacted them out of the blue, and guided me through every step. I would love to pay that kindness forward, so if you are preparing fieldwork of your own or simply have questions about it, those conversations are very welcome too. I would be delighted to set up a short call and chat!</p>
 
 <script>
 (function () {
