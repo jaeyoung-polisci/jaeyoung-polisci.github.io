@@ -12,63 +12,56 @@ show_date: false
 /* ── Teaching page styles ───────────────────────────────────────── */
 /* Edit values here once — they apply to every course card below.    */
 
-.course {
-  border: 1px solid rgba(128, 128, 128, 0.25);
-  border-radius: 10px;
-  padding: 18px 22px;
-  margin-bottom: 16px;
-  background: rgba(128, 128, 128, 0.04);
+/* Compact course list: one row per course */
+.course-list {
+  border-top: 1px solid rgba(128, 128, 128, 0.25);
+  margin: 0 0 1.6em;
 }
-
-/* Title row: course name on the left, term on the right */
-.course-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
+.course-row {
+  display: grid;
+  grid-template-columns: 64px 1fr auto;
+  column-gap: 14px;
+  row-gap: 3px;
+  padding: 11px 2px;
+  border-bottom: 1px solid rgba(128, 128, 128, 0.25);
+  font-size: 0.95rem;
+  line-height: 1.45;
 }
-.course-head h3 {
-  margin: 0;
-  font-size: 1.12rem;
-  line-height: 1.4;
-}
+.course-code { font-weight: 600; white-space: nowrap; }
+.course-title { min-width: 0; }
 .course-term {
   font-size: 0.85rem;
-  opacity: 0.6;
+  color: #6b7280;
   white-space: nowrap;
+  text-align: right;
 }
-
-/* Badges (rating + excellence) */
-.course-badges {
+.course-meta {
+  grid-column: 2 / 4;
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  margin: 11px 0 12px;
+  align-items: center;
+  gap: 4px 12px;
+  font-size: 0.8rem;
+  color: #6b7280;
 }
-.badge {
-  font-size: 0.78rem;
-  font-weight: 600;
-  padding: 3px 11px;
-  border-radius: 6px;
-  white-space: nowrap;
+.course-meta .tag {
+  color: #3b5b92;
+  border: 1px solid rgba(59, 91, 146, 0.35);
+  border-radius: 4px;
+  padding: 0 7px;
 }
-.badge--rating  { background: rgba(15, 110, 86, 0.15);  color: #0f6e56; }
-.badge--pending { background: rgba(128, 128, 128, 0.18); color: inherit; opacity: 0.85; }
-.badge--excellent { background: rgba(42, 109, 176, 0.15); color: #2a6db0; }
-
-/* Resource links */
-.course-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 16px;
-  font-size: 0.9rem;
-}
-.course-links a {
+.course-meta a {
   text-decoration: none;
   border-bottom: 1px solid transparent;
 }
-.course-links a:hover { border-bottom-color: currentColor; }
+.course-meta a:hover { border-bottom-color: currentColor; }
+@media (max-width: 600px) {
+  .course-row { grid-template-columns: 1fr auto; }
+  .course-code { grid-column: 1; }
+  .course-term { grid-column: 2; grid-row: 1; }
+  .course-title { grid-column: 1 / 3; }
+  .course-meta { grid-column: 1 / 3; }
+}
 
 .teaching-note {
   font-size: 0.85rem;
@@ -192,7 +185,7 @@ show_date: false
 
 <div class="gallery" id="award-gallery" markdown="0">
   <div class="gallery-track">
-    <a class="gallery-slide" href="{{ '/images/teaching_award_2025_full.jpg' | relative_url }}">
+    <a class="gallery-slide" href="{{ '/images/teaching_award_2025_card.jpg' | relative_url }}">
       <img src="{{ '/images/teaching_award_2025_card.jpg' | relative_url }}" alt="Jaeyoung Lee receiving the A. Belden Fields Award at the 2025 Political Science Awards Banquet">
       <span class="cap"><b>A. Belden Fields Award for Excellence in Undergraduate Teaching as a Teaching Assistant</b>Department of Political Science, UIUC &middot; 2025 Awards Banquet</span>
     </a>
@@ -267,64 +260,60 @@ show_date: false
 })();
 </script>
 
-## Teaching Assistant, University of Illinois Urbana-Champaign
+## Instructor of Record
 
-<div class="course" markdown="0">
-  <div class="course-head">
-    <h3>PS280 &middot; Introduction to International Relations</h3>
+<div class="course-list" markdown="0">
+  <div class="course-row">
+    <span class="course-code">PS241</span>
+    <span class="course-title">Comparative Politics in Developing Nations</span>
+    <span class="course-term">Summer 2025</span>
+    <!-- To add a report link, uncomment:
+    <div class="course-meta">
+      <a href="/files/ps241_evaluation.pdf">Report</a>
+    </div>
+    -->
+  </div>
+</div>
+
+## Teaching Assistant
+
+<div class="course-list" markdown="0">
+  <div class="course-row">
+    <span class="course-code">PS280</span>
+    <span class="course-title">Introduction to International Relations</span>
     <span class="course-term">Spring 2026</span>
+    <div class="course-meta">
+      <span class="tag">Facilitating Learning Excellence Award</span>
+      <a href="/files/ps280_evaluation.pdf">Report</a>
+    </div>
   </div>
-  <div class="course-badges">
-    <span class="badge badge--pending">Evaluations 4.53 / 5.0</span>
-  </div>
-  <div class="course-links">
-    <a href="/files/ps280_slides.pdf">Sample materials</a>
-    <a href="/files/ps280_evaluation.pdf">Full report</a>
-  </div>
-</div>
-
-<div class="course" markdown="0">
-  <div class="course-head">
-    <h3>PS272 &middot; Women and Politics</h3>
+  <div class="course-row">
+    <span class="course-code">PS272</span>
+    <span class="course-title">Women and Politics</span>
     <span class="course-term">Fall 2025</span>
+    <div class="course-meta">
+      <span class="tag">Facilitating Learning Excellence Award</span>
+      <a href="/files/ps272_evaluation.pdf">Report</a>
+    </div>
   </div>
-  <div class="course-badges">
-    <span class="badge badge--rating">Evaluation 4.78 / 5.0</span>
+  <div class="course-row">
+    <span class="course-code">PS282</span>
+    <span class="course-title">Governing Globalization</span>
+    <span class="course-term">Fall 2022, Spring 2024</span>
+    <div class="course-meta">
+      <span class="tag">Ranked Excellent &middot; Outstanding (both terms)</span>
+      <a href="/files/ps282_evaluation.pdf">Report (Spring 2024)</a>
+    </div>
   </div>
-  <div class="course-links">
-    <a href="/files/ps272_slides.pdf">Sample materials</a>
-    <a href="/files/ps272_evaluation.pdf">Full report</a>
-  </div>
-</div>
-
-<div class="course" markdown="0">
-  <div class="course-head">
-    <h3>PS282 &middot; Governing Globalization</h3>
-    <span class="course-term">Spring 2024, Fall 2022</span>
-  </div>
-  <div class="course-badges">
-    <span class="badge badge--rating">Evaluation 4.88 / 5.0</span>
-    <span class="badge badge--excellent">Ranked as Excellent</span>
-  </div>
-  <div class="course-links">
-    <a href="/files/ps282_slides.pdf">Sample materials</a>
-    <a href="/files/ps282_evaluation.pdf">Full report</a>
-  </div>
-</div>
-
-<div class="course" markdown="0">
-  <div class="course-head">
-    <h3>PS270 &middot; Introduction to Political Theory</h3>
+  <div class="course-row">
+    <span class="course-code">PS270</span>
+    <span class="course-title">Introduction to Political Theory</span>
     <span class="course-term">Spring 2023</span>
-  </div>
-  <div class="course-badges">
-    <span class="badge badge--rating">Evaluation 4.6 / 5.0</span>
-    <span class="badge badge--excellent">Ranked as Excellent</span>
-  </div>
-  <div class="course-links">
-    <a href="/files/ps270_slides.pdf">Sample materials</a>
-    <a href="/files/ps270_evaluation.pdf">Full report</a>
+    <div class="course-meta">
+      <span class="tag">Ranked Excellent &middot; Outstanding</span>
+      <a href="/files/ps270_evaluation.pdf">Report</a>
+    </div>
   </div>
 </div>
 
-<p class="teaching-note">Courses badged &ldquo;Ranked as Excellent&rdquo; were listed in the university-wide Teachers Ranked as Excellent by Their Students (top 10%).</p>
+<p class="teaching-note">&ldquo;Ranked Excellent &middot; Outstanding&rdquo; marks semesters in which I was listed with outstanding ratings on the university&rsquo;s List of Teachers Ranked as Excellent by Their Students (department announcements: <a href="https://pol.illinois.edu/news/2023-03-28t140733/summer-and-fall-2022-teachers-ranked-excellent">Fall 2022</a>, <a href="https://pol.illinois.edu/news/2023-09-27t140733/spring-2023-teachers-ranked-excellent">Spring 2023</a>, <a href="https://pol.illinois.edu/news/2024-10-03t141011/spring-2024-teachers-ranked-excellent">Spring 2024</a>). From Fall 2025, that list was replaced by the <a href="https://isg.illinois.edu/teachinginsights">Facilitating Learning Excellence Award</a>, based on student ratings in the new FLEX survey.</p>
