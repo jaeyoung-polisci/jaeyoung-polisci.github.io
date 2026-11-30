@@ -50,11 +50,25 @@ show_date: false
   border-radius: 4px;
   padding: 0 7px;
 }
-.course-meta a {
-  text-decoration: none;
-  border-bottom: 1px solid transparent;
+
+/* Student comments */
+.quotes { margin: 0 0 1.6em; }
+.quote {
+  margin: 0 0 14px;
+  padding: 2px 0 2px 16px;
+  border-left: 2px solid rgba(59, 91, 146, 0.45);
+  font-size: 0.95rem;
+  line-height: 1.6;
+  font-style: normal;
+  color: inherit;
 }
-.course-meta a:hover { border-bottom-color: currentColor; }
+.quote p { margin: 0; }
+.quote .who {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.8rem;
+  color: #6b7280;
+}
 @media (max-width: 600px) {
   .course-row { grid-template-columns: 1fr auto; }
   .course-code { grid-column: 1; }
@@ -66,9 +80,42 @@ show_date: false
 .teaching-note {
   font-size: 0.85rem;
   opacity: 0.6;
-  margin-top: 18px;
+  margin: -0.6em 0 2em;
   line-height: 1.6;
 }
+
+/* Certificates */
+.cert-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  column-gap: 14px;
+  padding: 10px 2px;
+  border-bottom: 1px solid rgba(128, 128, 128, 0.25);
+  font-size: 0.95rem;
+  line-height: 1.45;
+}
+.cert-row .issuer {
+  grid-column: 1 / 3;
+  font-size: 0.8rem;
+  color: #6b7280;
+}
+.cert-row a { text-decoration: none; border-bottom: 1px solid transparent; }
+.cert-row a:hover { border-bottom-color: currentColor; }
+
+/* "More comments" toggle */
+.more-quotes summary {
+  cursor: pointer;
+  list-style: none;
+  display: inline-block;
+  font-size: 0.88rem;
+  color: #3b5b92;
+  margin: 2px 0 16px;
+}
+.more-quotes summary::-webkit-details-marker { display: none; }
+.more-quotes summary::after { content: " \25BE"; }
+.more-quotes[open] summary::after { content: " \25B4"; }
+.more-quotes[open] summary .closed { display: none; }
+.more-quotes:not([open]) summary .opened { display: none; }
 
 /* Award heading + photo gallery */
 .gallery {
@@ -267,11 +314,6 @@ show_date: false
     <span class="course-code">PS241</span>
     <span class="course-title">Comparative Politics in Developing Nations</span>
     <span class="course-term">Summer 2025</span>
-    <!-- To add a report link, uncomment:
-    <div class="course-meta">
-      <a href="/files/ps241_evaluation.pdf">Report</a>
-    </div>
-    -->
   </div>
 </div>
 
@@ -284,7 +326,6 @@ show_date: false
     <span class="course-term">Spring 2026</span>
     <div class="course-meta">
       <span class="tag">Facilitating Learning Excellence Award</span>
-      <a href="/files/ps280_evaluation.pdf">Report</a>
     </div>
   </div>
   <div class="course-row">
@@ -293,7 +334,6 @@ show_date: false
     <span class="course-term">Fall 2025</span>
     <div class="course-meta">
       <span class="tag">Facilitating Learning Excellence Award</span>
-      <a href="/files/ps272_evaluation.pdf">Report</a>
     </div>
   </div>
   <div class="course-row">
@@ -302,7 +342,6 @@ show_date: false
     <span class="course-term">Fall 2022, Spring 2024</span>
     <div class="course-meta">
       <span class="tag">Ranked Excellent &middot; Outstanding (both terms)</span>
-      <a href="/files/ps282_evaluation.pdf">Report (Spring 2024)</a>
     </div>
   </div>
   <div class="course-row">
@@ -311,9 +350,96 @@ show_date: false
     <span class="course-term">Spring 2023</span>
     <div class="course-meta">
       <span class="tag">Ranked Excellent &middot; Outstanding</span>
-      <a href="/files/ps270_evaluation.pdf">Report</a>
     </div>
   </div>
 </div>
 
-<p class="teaching-note">&ldquo;Ranked Excellent &middot; Outstanding&rdquo; marks semesters in which I was listed with outstanding ratings on the university&rsquo;s List of Teachers Ranked as Excellent by Their Students (department announcements: <a href="https://pol.illinois.edu/news/2023-03-28t140733/summer-and-fall-2022-teachers-ranked-excellent">Fall 2022</a>, <a href="https://pol.illinois.edu/news/2023-09-27t140733/spring-2023-teachers-ranked-excellent">Spring 2023</a>, <a href="https://pol.illinois.edu/news/2024-10-03t141011/spring-2024-teachers-ranked-excellent">Spring 2024</a>). From Fall 2025, that list was replaced by the <a href="https://isg.illinois.edu/teachinginsights">Facilitating Learning Excellence Award</a>, based on student ratings in the new FLEX survey.</p>
+<p class="teaching-note">&ldquo;Ranked Excellent &middot; Outstanding&rdquo; marks semesters in which I was listed with outstanding ratings on the university&rsquo;s List of Teachers Ranked as Excellent by Their Students (department announcements: <a href="https://pol.illinois.edu/news/2023-03-28t140733/summer-and-fall-2022-teachers-ranked-excellent">Fall 2022</a>, <a href="https://pol.illinois.edu/news/2023-09-27t140733/spring-2023-teachers-ranked-excellent">Spring 2023</a>, <a href="https://pol.illinois.edu/news/2024-10-03t141011/spring-2024-teachers-ranked-excellent">Spring 2024</a>). From Fall 2025, that list was replaced by the <a href="https://isg.illinois.edu/teachinginsights">Facilitating Learning Excellence Award</a>, based on student ratings in the new FLEX survey. Full evaluations are available upon request.</p>
+
+## Certificates
+
+<div class="course-list" markdown="0">
+  <div class="cert-row">
+    <a href="/files/graduate_teacher_certificate.pdf">Graduate Teacher Certificate</a>
+    <span class="course-term">May 2026</span>
+    <span class="issuer">Center for Innovation in Teaching &amp; Learning (CITL), UIUC</span>
+  </div>
+  <div class="cert-row">
+    <a href="/files/online_teaching_certificate.pdf">Master Course in Online Teaching</a>
+    <span class="course-term">December 2025</span>
+    <span class="issuer">Center for Innovation in Teaching &amp; Learning (CITL), UIUC</span>
+  </div>
+  <div class="cert-row">
+    <a href="/files/mentoring_certificate.pdf">Graduate College Mentoring Certificate</a>
+    <span class="course-term">July 2026</span>
+    <span class="issuer">Graduate College, UIUC</span>
+  </div>
+</div>
+
+## Student Comments
+
+<div class="quotes" markdown="0">
+  <blockquote class="quote">
+    <p>&ldquo;It was a really difficult semester for me personally, forcing me to [go] home off campus much more frequently than usual. In the midst of this, Jaeyoung showed an extraordinary amount of genuine care and sympathy in a way that allowed me to stay motivated in keeping up with the course content rather than just falling further and further behind. I genuinely believe that the reason I was able to learn so much in this course was because of the understanding, intentional teaching, and personal investment which Jaeyoung demonstrated toward me throughout the semester.&rdquo;</p>
+    <span class="who">Student, PS270 Introduction to Political Theory</span>
+  </blockquote>
+  <blockquote class="quote">
+    <p>&ldquo;It is very clear, through the way she has structured discussions, that she has put time and thought into what key takeaways we should glean from that week. Her focus is always on our success, and our discussions are consistently enjoyable.&rdquo;</p>
+    <span class="who">Student, PS280 Introduction to International Relations</span>
+  </blockquote>
+  <blockquote class="quote">
+    <p>&ldquo;&hellip;she explained everything clearly and made sure everyone had a general understanding of the topic being covered. Lee welcomed everyone with a kind spirit, which allowed introverted students to engage in the discussion.&rdquo;</p>
+    <span class="who">Student, PS272 Women and Politics</span>
+  </blockquote>
+  <blockquote class="quote">
+    <p>&ldquo;A lot of topics that we covered were difficult or controversial but it always felt like it was safe to discuss how we really felt.&rdquo;</p>
+    <span class="who">Student, PS270 Introduction to Political Theory</span>
+  </blockquote>
+  <details class="more-quotes">
+    <summary><span class="closed">More comments (11)</span><span class="opened">Show fewer</span></summary>
+    <blockquote class="quote">
+      <p>&ldquo;Jaeyoung clearly cares about how she teaches and ensuring that the lectures are properly understood through discussion. She also always paused after asking if we have any questions, giving us the time to think about any confusion we had instead of moving on quickly.&rdquo;</p>
+      <span class="who">Student, PS270 Introduction to Political Theory</span>
+    </blockquote>
+    <blockquote class="quote">
+      <p>&ldquo;Jaeyoung did an excellent job creating a variety of activities to recap the content we had learned through lectures. She meshed lecture-style reviews of required readings with more hands-on group activities wonderfully.&rdquo;</p>
+      <span class="who">Student, PS280 Introduction to International Relations</span>
+    </blockquote>
+    <blockquote class="quote">
+      <p>&ldquo;The instructor provided very clear detail of what to improve and what was good about the papers. I knew what I could change to make my papers better for the final drafts.&rdquo;</p>
+      <span class="who">Student, PS282 Governing Globalization</span>
+    </blockquote>
+    <blockquote class="quote">
+      <p>&ldquo;I think that Jaeyoung does an amazing job at showing up to discussion every week excited to lead discussion as well as excited to teach. She was always prepared and was engaging for students. I think the biggest strength was the organization of discussion material and her ability to ask follow up questions after students shared their answers.&rdquo;</p>
+      <span class="who">Student, PS270 Introduction to Political Theory</span>
+    </blockquote>
+    <blockquote class="quote">
+      <p>&ldquo;Jaeyoung is extremely kind and always willing to help. She has answered countless emails from me and assisted me through this course. &hellip; Additionally, she was the only TA/professor that actually remembered [my] name.&rdquo;</p>
+      <span class="who">Student, PS282 Governing Globalization</span>
+    </blockquote>
+    <blockquote class="quote">
+      <p>&ldquo;I feel that the TA did a great job trying to push everyone to participate and learn, without making people do anything they are uncomfortable doing. &hellip; I think she was fair with how she cold called, and made the environment less stressful to have to speak in front of the class.&rdquo;</p>
+      <span class="who">Student, PS270 Introduction to Political Theory</span>
+    </blockquote>
+    <blockquote class="quote">
+      <p>&ldquo;I enjoyed the collaborative classroom environment that was built. I like how we used games like Jeopardy or team games in order to help us learn more about the information we were being told in lecture.&rdquo;</p>
+      <span class="who">Student, PS280 Introduction to International Relations</span>
+    </blockquote>
+    <blockquote class="quote">
+      <p>&ldquo;She left plenty of comments on my work! This was very helpful considering the more significant assignments required further revisions.&rdquo;</p>
+      <span class="who">Student, PS282 Governing Globalization</span>
+    </blockquote>
+    <blockquote class="quote">
+      <p>&ldquo;The TA for this course was very kind and wanted her students to succeed. This warmth really encouraged me to participate in class!&rdquo;</p>
+      <span class="who">Student, PS282 Governing Globalization</span>
+    </blockquote>
+    <blockquote class="quote">
+      <p>&ldquo;That the professor and TA are passionate about what they are teaching about and genuinely want to help the student learn and understand the material.&rdquo;</p>
+      <span class="who">Student, PS272 Women and Politics (advice to future students)</span>
+    </blockquote>
+    <blockquote class="quote">
+      <p>&ldquo;Accessible. Returns great feedback. Well-prepared section and beautiful slides.&rdquo;</p>
+      <span class="who">Student, PS282 Governing Globalization</span>
+    </blockquote>
+  </details>
+</div>
