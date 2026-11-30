@@ -74,19 +74,22 @@ redirect_from:
 
 /* News list */
 .news-item {
-  display: flex;
-  gap: 16px;
+  display: grid;
+  grid-template-columns: 7.5rem 1fr;
+  column-gap: 16px;
   margin-bottom: 12px;
   line-height: 1.6;
 }
 .news-item .date {
-  flex: 0 0 96px;
   opacity: 0.6;
   font-size: 0.92rem;
   white-space: nowrap;
 }
 .news-item .what {
   font-size: 0.97rem;
+}
+@media (max-width: 600px) {
+  .news-item { grid-template-columns: 1fr; row-gap: 2px; }
 }
 
 /* Small footer note under News */
@@ -101,7 +104,7 @@ redirect_from:
 
 I am a PhD candidate in Political Science at the University of Illinois at Urbana-Champaign. My research lies in the political economy of foreign aid, with a focus on how recipient governments in developing countries strategically communicate about the aid they receive.
 
-When a government announces a foreign-funded project, who gets the credit? My [dissertation](/research/) develops a theory of strategic publicity management, asking when and why aid-receiving governments publicize or conceal foreign aid projects. I distinguish four communication strategies — publicizing a project while explicitly naming the donor, publicizing a project while vaguely crediting "development partners," publicizing a project without naming the donor, or staying completely silent — and argue that governments choose among them based on the political costs and returns associated with donor visibility. To test this, I build an original dataset linking over 80,000 aid project records to official government communications across five aid-recipient countries, complemented by field interviews and an elite conjoint experiment in the Philippines.
+When a government announces a foreign-funded project, who gets the credit? My [dissertation](/research/) develops a theory of strategic publicity management, asking when and why aid-receiving governments publicize or conceal foreign aid projects. I distinguish four communication strategies — publicizing a project while explicitly naming the donor, publicizing a project while vaguely crediting "development partners," publicizing a project without naming the donor, or staying completely silent — and argue that governments choose among them based on the political costs and returns associated with donor visibility. To test this, I build an original dataset linking over 80,000 aid project records to official government communications across seven aid-recipient countries, complemented by field interviews and an elite conjoint experiment in the Philippines.
 
 <div class="interest-tags" markdown="0">
   <span>Politics of aid</span>
