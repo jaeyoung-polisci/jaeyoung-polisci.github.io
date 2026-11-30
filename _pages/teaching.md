@@ -362,12 +362,12 @@ show_date: false
 
 <div class="quotes" markdown="0">
   <blockquote class="quote">
-    <p>&ldquo;It was a really difficult semester for me personally, forcing me to [go] home off campus much more frequently than usual. In the midst of this, Jaeyoung showed an extraordinary amount of genuine care and sympathy in a way that allowed me to stay motivated in keeping up with the course content rather than just falling further and further behind. I genuinely believe that the reason I was able to learn so much in this course was because of the understanding, intentional teaching, and personal investment which Jaeyoung demonstrated toward me throughout the semester.&rdquo;</p>
-    <span class="who">Student, PS270 Introduction to Political Theory</span>
-  </blockquote>
-  <blockquote class="quote">
     <p>&ldquo;It is very clear, through the way she has structured discussions, that she has put time and thought into what key takeaways we should glean from that week. Her focus is always on our success, and our discussions are consistently enjoyable.&rdquo;</p>
     <span class="who">Student, PS280 Introduction to International Relations</span>
+  </blockquote>
+  <blockquote class="quote">
+    <p>&ldquo;It was a really difficult semester for me personally. In the midst of this, Jaeyoung showed an extraordinary amount of genuine care and sympathy in a way that allowed me to stay motivated in keeping up with the course content rather than just falling further and further behind. I genuinely believe that the reason I was able to learn so much in this course was because of the understanding, intentional teaching, and personal investment which Jaeyoung demonstrated toward me throughout the semester.&rdquo;</p>
+    <span class="who">Student, PS270 Introduction to Political Theory</span>
   </blockquote>
   <blockquote class="quote">
     <p>&ldquo;&hellip;she explained everything clearly and made sure everyone had a general understanding of the topic being covered. Lee welcomed everyone with a kind spirit, which allowed introverted students to engage in the discussion.&rdquo;</p>
