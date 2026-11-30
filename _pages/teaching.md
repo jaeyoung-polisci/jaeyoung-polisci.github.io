@@ -89,16 +89,18 @@ show_date: false
   display: grid;
   grid-template-columns: 1fr auto;
   column-gap: 14px;
-  padding: 10px 2px;
+  padding: 12px 2px;
   border-bottom: 1px solid rgba(128, 128, 128, 0.25);
   font-size: 0.95rem;
   line-height: 1.45;
 }
-.cert-row .issuer {
+.cert-row .issuer,
+.cert-row .desc {
   grid-column: 1 / 3;
   font-size: 0.8rem;
   color: #6b7280;
 }
+.cert-row .desc { margin-top: 3px; line-height: 1.55; }
 .cert-row a { text-decoration: none; border-bottom: 1px solid transparent; }
 .cert-row a:hover { border-bottom-color: currentColor; }
 
@@ -356,26 +358,6 @@ show_date: false
 
 <p class="teaching-note">&ldquo;Ranked Excellent &middot; Outstanding&rdquo; marks semesters in which I was listed with outstanding ratings on the university&rsquo;s List of Teachers Ranked as Excellent by Their Students (department announcements: <a href="https://pol.illinois.edu/news/2023-03-28t140733/summer-and-fall-2022-teachers-ranked-excellent">Fall 2022</a>, <a href="https://pol.illinois.edu/news/2023-09-27t140733/spring-2023-teachers-ranked-excellent">Spring 2023</a>, <a href="https://pol.illinois.edu/news/2024-10-03t141011/spring-2024-teachers-ranked-excellent">Spring 2024</a>). From Fall 2025, that list was replaced by the <a href="https://isg.illinois.edu/teachinginsights">Facilitating Learning Excellence Award</a>, based on student ratings in the new FLEX survey. Full evaluations are available upon request.</p>
 
-## Certificates
-
-<div class="course-list" markdown="0">
-  <div class="cert-row">
-    <a href="/files/graduate_teacher_certificate.pdf">Graduate Teacher Certificate</a>
-    <span class="course-term">May 2026</span>
-    <span class="issuer">Center for Innovation in Teaching &amp; Learning (CITL), UIUC</span>
-  </div>
-  <div class="cert-row">
-    <a href="/files/online_teaching_certificate.pdf">Master Course in Online Teaching</a>
-    <span class="course-term">December 2025</span>
-    <span class="issuer">Center for Innovation in Teaching &amp; Learning (CITL), UIUC</span>
-  </div>
-  <div class="cert-row">
-    <a href="/files/mentoring_certificate.pdf">Graduate College Mentoring Certificate</a>
-    <span class="course-term">July 2026</span>
-    <span class="issuer">Graduate College, UIUC</span>
-  </div>
-</div>
-
 ## Student Comments
 
 <div class="quotes" markdown="0">
@@ -442,4 +424,27 @@ show_date: false
       <span class="who">Student, PS282 Governing Globalization</span>
     </blockquote>
   </details>
+</div>
+
+## Teaching Development
+
+<div class="course-list" markdown="0">
+  <div class="cert-row">
+    <a href="/files/graduate_teacher_certificate.pdf">Graduate Teacher Certificate</a>
+    <span class="course-term">May 2026</span>
+    <span class="issuer">Center for Innovation in Teaching &amp; Learning (CITL), UIUC</span>
+    <span class="desc">Requires a pre-semester teaching development program, at least two semesters of teaching at Illinois, a classroom observation with a written reflection, early and end-of-semester student feedback in two semesters, and at least six hours of teaching workshops.</span>
+  </div>
+  <div class="cert-row">
+    <a href="/files/online_teaching_certificate.pdf">Master Course in Online Teaching</a>
+    <span class="course-term">December 2025</span>
+    <span class="issuer">Center for Innovation in Teaching &amp; Learning (CITL), UIUC</span>
+    <span class="desc">A four-module course on online and hybrid teaching: backward course design, building a learning community, scaffolding instruction, and sustaining student motivation, with a completed deliverable for each module.</span>
+  </div>
+  <div class="cert-row">
+    <a href="/files/mentoring_certificate.pdf">Graduate College Mentoring Certificate</a>
+    <span class="course-term">July 2026</span>
+    <span class="issuer">Graduate College, UIUC</span>
+    <span class="desc">Recognizes a sustained research mentoring relationship (at least 15 mentor&ndash;mentee meetings), three hours of mentorship training, and a written mentoring philosophy with reflections on inclusive mentoring.</span>
+  </div>
 </div>
