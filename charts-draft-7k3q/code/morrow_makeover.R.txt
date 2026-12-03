@@ -1,0 +1,175 @@
+# Accessible chart makeovers with the Morrow Plots data -- R / ggplot2 version
+#
+# The "after" charts from the guide, rebuilt with ggplot2. This mirrors the
+# Python script (morrow_makeover.py), which is the version the published
+# images were made with.
+#
+# install.packages(c("morrowplots", "dplyr", "tidyr", "ggplot2", "maidr"))
+
+library(morrowplots)   # data: Sandi Caldrone, Heidi Imker, Josh Henry (MIT)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+
+blue <- "#1757ac"; orange <- "#c2570c"; green <- "#007a5e"; lightblue <- "#cfe0f6"
+src <- "Source: Morrow Plots data, University of Illinois (morrowplots R package)."
+
+theme_access <- theme_minimal(base_size = 14) +
+  theme(plot.title = element_text(face = "bold", colour = "#191919"),
+        plot.subtitle = element_text(colour = "#555555"),
+        plot.caption = element_text(colour = "#555555", hjust = 0),
+        axis.text = element_text(colour = "#555555"),
+        panel.grid.minor = element_blank(),
+        panel.grid.major.x = element_blank(),
+        legend.position = "top", legend.justification = "left")
+
+systems <- c("Continuous corn", "2-year rotation", "3-year rotation")
+
+# One value per year x plot x treatment (subplots harvested together share a value)
+py <- morrowplots |>
+  filter(corn, !is.na(yield_bush)) |>
+  mutate(system = factor(systems[plot_num - 2], levels = systems),
+         fert = ifelse(treated, "Fertilized", "Not fertilized")) |>
+  group_by(year, phase, system, fert) |>
+  summarise(yield_bu = mean(yield_bush), population = mean(population, na.rm = TRUE),
+            .groups = "drop")
+
+# ---- 1. Bar: direct value labels, one colour, takeaway title -----------------
+bar <- py |> filter(phase == 5, fert == "Fertilized") |>
+  group_by(system) |> summarise(yield_bu = round(mean(yield_bu)))
+
+ggplot(bar, aes(system, yield_bu)) +
+  geom_col(fill = blue, width = 0.6) +
+  geom_text(aes(label = yield_bu), vjust = -0.5, size = 5, fontface = "bold") +
+  scale_y_continuous(NULL, breaks = NULL, expand = expansion(mult = c(0, 0.12))) +
+  labs(x = NULL,
+       title = "A 3-year rotation yields 62% more corn than continuous corn",
+       subtitle = "Average corn yield on fertilized plots, 1998–2021 (bushels per acre)",
+       caption = src) +
+  theme_access
+
+# ---- 2. Grouped bar: pattern + fill, not red vs green ------------------------
+# ggpattern adds hatching: install.packages("ggpattern")
+library(ggpattern)
+grp <- py |> filter(phase == 5) |>
+  group_by(system, fert) |> summarise(yield_bu = round(mean(yield_bu)), .groups = "drop") |>
+  mutate(fert = factor(fert, levels = c("Not fertilized", "Fertilized")))
+
+ggplot(grp, aes(system, yield_bu, fill = fert, pattern = fert)) +
+  geom_col_pattern(position = position_dodge(0.8), width = 0.75, colour = blue,
+                   pattern_colour = blue, pattern_fill = blue, pattern_density = 0.05,
+                   pattern_spacing = 0.02) +
+  geom_text(aes(label = yield_bu), position = position_dodge(0.8), vjust = -0.5,
+            size = 4.5, fontface = "bold") +
+  scale_fill_manual(NULL, values = c("Not fertilized" = "white", "Fertilized" = blue)) +
+  scale_pattern_manual(NULL, values = c("Not fertilized" = "stripe", "Fertilized" = "none")) +
+  scale_y_continuous(NULL, breaks = NULL, expand = expansion(mult = c(0, 0.12))) +
+  labs(x = NULL, title = "Fertilizer adds at least 71 bushels per acre in every crop system",
+       subtitle = "Average corn yield, 1998–2021 (bushels per acre)", caption = src) +
+  theme_access
+
+# ---- 4. Line: line type + marker shape + direct labels -----------------------
+ln <- py |> filter(fert == "Fertilized", year >= 1904) |>
+  mutate(decade = pmin(year, 2019) %/% 10 * 10) |>
+  group_by(decade, system) |> summarise(yield_bu = round(mean(yield_bu)), .groups = "drop")
+ends <- ln |> filter(decade == max(decade))
+
+ggplot(ln, aes(decade + 5, yield_bu, colour = system, linetype = system, shape = system)) +
+  geom_line(linewidth = 1.1) +
+  geom_point(size = 2.8, fill = "white", stroke = 1.2) +
+  geom_text(data = ends, aes(label = paste0(system, "\n", yield_bu, " bu/acre")),
+            hjust = 0, nudge_x = 3, size = 4, colour = "#191919", lineheight = 0.9) +
+  scale_colour_manual(values = c(orange, green, blue)) +
+  scale_linetype_manual(values = c("dotted", "dashed", "solid")) +
+  scale_shape_manual(values = c(21, 24, 22)) +
+  scale_x_continuous(NULL, breaks = seq(1900, 2020, 20), labels = paste0(seq(1900, 2020, 20), "s"),
+                     expand = expansion(mult = c(0.02, 0.25))) +
+  scale_y_continuous("Corn yield (bushels per acre)", limits = c(0, NA)) +
+  labs(title = "Corn yields roughly tripled since the 1930s; rotation kept its lead",
+       subtitle = "Average corn yield on fertilized plots, by decade", caption = src) +
+  theme_access + theme(legend.position = "none")
+
+# ---- 6. Boxplot: show the points and label the medians -----------------------
+bx <- py |> filter(phase == 5, fert == "Fertilized")
+meds <- bx |> group_by(system) |> summarise(med = median(yield_bu), n = n())
+
+ggplot(bx, aes(system, yield_bu)) +
+  geom_boxplot(fill = lightblue, colour = blue, width = 0.45, outlier.shape = NA) +
+  geom_jitter(width = 0.1, height = 0, shape = 21, fill = "white", size = 2) +
+  geom_text(data = meds, aes(y = med, label = paste("median", round(med))),
+            nudge_x = 0.38, size = 4) +
+  scale_x_discrete(labels = paste0(meds$system, "\n(n = ", meds$n, " years)")) +
+  scale_y_continuous("Corn yield (bushels per acre)", limits = c(0, NA)) +
+  labs(x = NULL, title = "Rotation lifts the whole range of yields, not just the average",
+       subtitle = "Fertilized plots, 1998–2021. Each dot is one year.", caption = src) +
+  theme_access
+
+# ---- 7. Scatter: shape + colour, then make it explorable with maidr ----------
+sc <- py |> filter(fert == "Fertilized", !is.na(population)) |>
+  mutate(pop_k = population / 1000)
+
+p_sc <- ggplot(sc, aes(pop_k, yield_bu, shape = system, colour = system)) +
+  geom_point(size = 2.8, stroke = 1.2) +
+  scale_shape_manual(NULL, values = c(1, 2, 0)) +
+  scale_colour_manual(NULL, values = c(orange, green, blue)) +
+  labs(x = "Plants per acre (thousands)", y = "Corn yield (bushels per acre)",
+       title = "Plots planted more densely tended to yield more",
+       subtitle = "Fertilized corn plots, 1957–2021. Each mark is one plot-year.",
+       caption = src) +
+  theme_access
+p_sc
+
+# maidr turns a ggplot into a page that screen-reader users can explore with the
+# keyboard, hear as tones, or read in braille. See the maidr docs for which
+# layers each version supports.
+library(maidr)
+maidr::show(p_sc)                       # opens in the viewer / browser
+# maidr::save_html(p_sc, "scatter_maidr.html")
+
+# ---- 8. Coefficient plot: plain-language labels, zero line, values printed ---
+mod_df <- py |> filter(phase >= 4) |>
+  mutate(decade = (year - 2000) / 10,
+         fert = relevel(factor(fert), ref = "Not fertilized"))
+m1 <- lm(yield_bu ~ system + fert + decade, data = mod_df)
+# Robust (HC1) intervals like the Python version: lmtest::coefci(m1, vcov. = sandwich::vcovHC(m1, "HC1"))
+cf <- data.frame(term = c("2-year rotation\n(vs. continuous corn)",
+                          "3-year rotation\n(vs. continuous corn)",
+                          "Fertilized\n(vs. not fertilized)", "Each additional\ndecade"),
+                 est = coef(m1)[-1], lo = confint(m1)[-1, 1], hi = confint(m1)[-1, 2])
+
+ggplot(cf, aes(est, reorder(term, est))) +
+  geom_vline(xintercept = 0, linetype = "dashed", colour = "#555555") +
+  geom_pointrange(aes(xmin = lo, xmax = hi), colour = blue, linewidth = 1.1, size = 0.7) +
+  geom_text(aes(x = hi, label = sprintf("%+.0f  [%.0f, %.0f]", est, lo, hi)),
+            hjust = -0.15, size = 4) +
+  scale_x_continuous("Change in corn yield (bushels per acre), with 95% CI",
+                     expand = expansion(mult = c(0.05, 0.3))) +
+  labs(y = NULL, title = "Fertilizer and rotation each add tens of bushels",
+       subtitle = "Linear regression, plot-year data 1968–2021", caption = src) +
+  theme_access
+
+# ---- 9. Marginal effect plot: zero line, dashed CI bounds, readable y label --
+me_df <- py |> filter(year >= 1955) |>
+  mutate(decade = (year - 2000) / 10, F = as.integer(fert == "Fertilized"))
+m2 <- lm(yield_bu ~ F * decade + system, data = me_df)
+V <- vcov(m2); b <- coef(m2)
+me <- data.frame(year = 1955:2021) |>
+  mutate(d = (year - 2000) / 10,
+         est = b["F"] + b["F:decade"] * d,
+         se = sqrt(V["F", "F"] + d^2 * V["F:decade", "F:decade"] + 2 * d * V["F", "F:decade"]),
+         lo = est - 1.96 * se, hi = est + 1.96 * se)
+# (or: marginaleffects::plot_slopes(m2, variables = "F", condition = "decade"))
+
+ggplot(me, aes(year, est)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), fill = lightblue) +
+  geom_line(aes(y = lo), linetype = "dashed", colour = blue) +
+  geom_line(aes(y = hi), linetype = "dashed", colour = blue) +
+  geom_line(colour = blue, linewidth = 1.3) +
+  geom_hline(yintercept = 0, colour = "#555555") +
+  annotate("text", x = 1956, y = 3, label = "0 = fertilizer makes no difference",
+           hjust = 0, vjust = 0, colour = "#555555") +
+  scale_y_continuous("Extra bushels per acre\nfrom fertilizer", limits = c(-10, NA)) +
+  labs(x = NULL, title = "Fertilizer's payoff appears to have grown over time",
+       subtitle = "Estimated effect of fertilizer by year, 1955–2021 (linear interaction model)",
+       caption = src) +
+  theme_access

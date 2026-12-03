@@ -1,0 +1,512 @@
+"""
+Accessible chart makeovers with the Morrow Plots data (University of Illinois).
+
+Data:  morrowplots R package by Sandi Caldrone, Heidi Imker, Josh Henry (MIT license)
+       https://github.com/SandiCal/morrowplots
+       Original dataset: Illinois Data Bank, doi.org/10.13012/B2IDB-7865141_V2
+
+Run:   pip install pandas matplotlib statsmodels pyreadr
+       python morrow_makeover.py            # downloads the data from GitHub
+       python morrow_makeover.py path/to/morrowplots.rda
+
+Each chart is drawn twice: a "before" version with common accessibility problems
+and an "after" version that fixes them. Images go to ./img, data tables to ./data.
+"""
+import os, sys, json, tempfile, urllib.request
+import numpy as np
+import pandas as pd
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+import statsmodels.formula.api as smf
+import pyreadr
+
+OUT = os.path.dirname(os.path.abspath(__file__))
+IMG = os.path.join(OUT, "..", "img")
+DAT = os.path.join(OUT, "..", "data")
+os.makedirs(IMG, exist_ok=True)
+os.makedirs(DAT, exist_ok=True)
+
+# ---------------------------------------------------------------- data
+RDA_URL = "https://raw.githubusercontent.com/SandiCal/morrowplots/main/data/morrowplots.rda"
+if len(sys.argv) > 1:
+    rda = sys.argv[1]
+else:
+    rda = os.path.join(tempfile.gettempdir(), "morrowplots.rda")
+    if not os.path.exists(rda):
+        urllib.request.urlretrieve(RDA_URL, rda)
+mp = pyreadr.read_r(rda)["morrowplots"]
+
+SYSTEM = {3: "Continuous corn", 4: "2-year rotation", 5: "3-year rotation"}
+ORDER = list(SYSTEM.values())
+corn = mp[(mp["corn"] == True) & mp["yield_bush"].notna()].copy()
+corn["system"] = corn["plot_num"].astype(int).map(SYSTEM)
+corn["fert"] = np.where(corn["treated"] == True, "Fertilized", "Not fertilized")
+
+# Subplots that were harvested together carry the same yield value (see the
+# package vignette), so we average to one value per year x plot x treatment.
+py = (corn.groupby(["year", "phase", "system", "fert"], as_index=False)
+          .agg(yield_bu=("yield_bush", "mean"),
+               population=("population", "mean")))
+py["year"] = py["year"].astype(int)
+
+CROPGROUP = {"CC": "Corn", "C": "Corn", "S": "Soybean", "O": "Oats",
+             "H": "Hay or alfalfa", "A": "Hay or alfalfa"}
+PHASES = {1: "1888–1903", 2: "1904–1954", 3: "1955–1967", 4: "1968–1997", 5: "1998–2021"}
+
+# ---------------------------------------------------------------- styles
+# "After" palette: validated for color-vision deficiency and >= 3:1 contrast
+# on white (#1757ac blue, #c2570c orange, #007a5e green). Color is still a
+# bonus: every chart also uses labels, shapes, line types or patterns.
+INK, INK2, GRID = "#191919", "#555555", "#e2e2e2"
+BLUE, ORANGE, GREEN = "#1757ac", "#c2570c", "#007a5e"
+LIGHTBLUE = "#cfe0f6"
+GOOD = {"font.family": "DejaVu Sans", "font.size": 12, "axes.titlesize": 14,
+        "axes.titleweight": "bold", "axes.titlelocation": "left",
+        "axes.labelcolor": INK2, "xtick.color": INK2, "ytick.color": INK2,
+        "axes.edgecolor": "#b0b0b0", "axes.spines.top": False,
+        "axes.spines.right": False, "text.color": INK, "hatch.linewidth": 1.2}
+# "Before" palette: typical defaults that fail (red/green, pale text, tiny type)
+BAD_COLORS = ["#ff3b30", "#4cd964", "#ffcc00", "#5ac8fa", "#ff9500", "#c7c7c7"]
+BAD = {"font.size": 7, "text.color": "#aaaaaa", "axes.labelcolor": "#aaaaaa",
+       "xtick.color": "#bbbbbb", "ytick.color": "#bbbbbb", "axes.edgecolor": "#dddddd",
+       "axes.titlesize": 8}
+
+SIZE = (7.2, 4.4)
+SOURCE = "Source: Morrow Plots data, University of Illinois (morrowplots R package)."
+META = {}
+
+
+def save(fig, name):
+    fig.savefig(os.path.join(IMG, name + ".png"), dpi=150, bbox_inches="tight",
+                facecolor="white")
+    plt.close(fig)
+
+
+def subtitle(ax, text):
+    ax.text(0, 1.02, text, transform=ax.transAxes, color=INK2, fontsize=11,
+            va="bottom")
+
+
+def source(fig):
+    fig.text(0.01, -0.02, SOURCE, color=INK2, fontsize=9, ha="left", va="top")
+
+
+def table(name, df):
+    df.to_csv(os.path.join(DAT, name + ".csv"), index=False)
+
+
+# ================================================================ 1. bar
+bar = (py[(py.phase == 5) & (py.fert == "Fertilized")]
+       .groupby("system", as_index=False)["yield_bu"].mean()
+       .set_index("system").loc[ORDER].reset_index())
+bar["yield_bu"] = bar["yield_bu"].round(0)
+table("bar", bar.rename(columns={"system": "Crop system",
+                                 "yield_bu": "Average corn yield (bu/acre)"}))
+
+with plt.rc_context(BAD):
+    fig, ax = plt.subplots(figsize=SIZE)
+    for i, r in bar.iterrows():
+        ax.bar(i, r.yield_bu, color=BAD_COLORS[i], label=r.system)
+    ax.set_xticks([])
+    ax.legend(loc="upper left", frameon=True)
+    ax.set_title("Figure 1")
+    ax.grid(axis="y", color="#eeeeee")
+    save(fig, "bar_before")
+
+with plt.rc_context(GOOD):
+    fig, ax = plt.subplots(figsize=SIZE)
+    bars = ax.bar(bar.system, bar.yield_bu, color=BLUE, width=0.6)
+    for b, v in zip(bars, bar.yield_bu):
+        ax.text(b.get_x() + b.get_width() / 2, v + 3, f"{v:.0f}", ha="center",
+                va="bottom", fontsize=13, fontweight="bold")
+    lo, hi = bar.yield_bu.iloc[0], bar.yield_bu.iloc[2]
+    ax.set_title(f"A 3-year rotation yields {100*(hi-lo)/lo:.0f}% more corn than continuous corn", pad=26)
+    subtitle(ax, "Average corn yield on fertilized plots, 1998–2021 (bushels per acre)")
+    ax.set_ylim(0, hi * 1.15)
+    ax.set_yticks([])
+    ax.spines["left"].set_visible(False)
+    ax.tick_params(axis="x", labelsize=12, colors=INK)
+    source(fig)
+    save(fig, "bar_after")
+META["bar"] = dict(values=bar.to_dict("records"))
+
+# ================================================================ 2. grouped bar
+grp = (py[py.phase == 5].groupby(["system", "fert"], as_index=False)["yield_bu"].mean())
+grp["yield_bu"] = grp["yield_bu"].round(0)
+gw = grp.pivot(index="system", columns="fert", values="yield_bu").loc[ORDER]
+table("grouped_bar", gw.reset_index().rename(columns={"system": "Crop system"}))
+
+with plt.rc_context(BAD):
+    fig, ax = plt.subplots(figsize=SIZE)
+    x = np.arange(3)
+    ax.bar(x - 0.2, gw["Not fertilized"], 0.4, color="#ff3b30", label="untrt")
+    ax.bar(x + 0.2, gw["Fertilized"], 0.4, color="#4cd964", label="trt")
+    ax.set_xticks(x, ["plot 3", "plot 4", "plot 5"])
+    ax.legend(loc="upper left")
+    ax.set_ylabel("yield_bush")
+    ax.grid(axis="y", color="#eeeeee")
+    save(fig, "grouped_before")
+
+with plt.rc_context(GOOD):
+    fig, ax = plt.subplots(figsize=SIZE)
+    x = np.arange(3)
+    w = 0.36
+    b1 = ax.bar(x - w / 2 - 0.02, gw["Not fertilized"], w, color="white",
+                edgecolor=BLUE, linewidth=1.8, hatch="///", label="Not fertilized")
+    b2 = ax.bar(x + w / 2 + 0.02, gw["Fertilized"], w, color=BLUE,
+                edgecolor=BLUE, linewidth=1.8, label="Fertilized")
+    for bs, col in [(b1, "Not fertilized"), (b2, "Fertilized")]:
+        for b, v in zip(bs, gw[col]):
+            ax.text(b.get_x() + b.get_width() / 2, v + 3, f"{v:.0f}", ha="center",
+                    va="bottom", fontsize=12, fontweight="bold")
+    # direct labels under the first pair, legend kept too
+    ax.text(x[0] - w / 2 - 0.02, gw["Not fertilized"].iloc[0] / 2, "Not\nfertilized",
+            ha="center", va="center", fontsize=10, color=INK,
+            bbox=dict(facecolor="white", edgecolor="none", pad=1.5))
+    ax.text(x[0] + w / 2 + 0.02, gw["Fertilized"].iloc[0] / 2, "Ferti-\nlized",
+            ha="center", va="center", fontsize=10, color="white")
+    ax.set_xticks(x, ORDER)
+    ax.tick_params(axis="x", labelsize=12, colors=INK)
+    ax.set_yticks([])
+    ax.spines["left"].set_visible(False)
+    ax.set_ylim(0, gw.values.max() * 1.15)
+    ax.legend(loc="upper left", frameon=False, ncol=2, bbox_to_anchor=(0, 1.0))
+    gain = (gw["Fertilized"] - gw["Not fertilized"]).min()
+    ax.set_title(f"Fertilizer adds at least {gain:.0f} bushels per acre in every crop system", pad=26)
+    subtitle(ax, "Average corn yield, 1998–2021 (bushels per acre)")
+    source(fig)
+    save(fig, "grouped_after")
+META["grouped"] = dict(values=gw.reset_index().to_dict("records"))
+
+# ================================================================ 3. stacked bar
+st = mp[mp.crop.isin(CROPGROUP)].copy()
+st["group"] = st.crop.map(CROPGROUP)
+share = (st.groupby(["phase", "group"]).size().unstack(fill_value=0))
+share = share.div(share.sum(axis=1), axis=0).mul(100).round(0)
+GORDER = ["Corn", "Oats", "Hay or alfalfa", "Soybean"]
+share = share[GORDER]
+share.index = [PHASES[int(p)] for p in share.index]
+table("stacked_bar", share.reset_index().rename(columns={"index": "Years"}))
+
+raw = mp.copy()
+raw = raw[raw.crop.notna()].groupby(["phase", "crop"]).size().unstack(fill_value=0)
+with plt.rc_context(BAD):
+    fig, ax = plt.subplots(figsize=SIZE)
+    bottom = np.zeros(len(raw))
+    for i, c in enumerate(raw.columns):
+        ax.bar(raw.index.astype(int).astype(str), raw[c], bottom=bottom,
+               color=BAD_COLORS[i], label=c)
+        bottom += raw[c].values
+    ax.legend(loc="center left", bbox_to_anchor=(1, 0.5))
+    ax.set_xlabel("phase")
+    save(fig, "stacked_before")
+
+with plt.rc_context(GOOD):
+    fig, ax = plt.subplots(figsize=(7.6, 4.6))
+    fills = {"Corn": (BLUE, None, "white"),
+             "Oats": ("white", "...", INK),
+             "Hay or alfalfa": (LIGHTBLUE, "\\\\", INK),
+             "Soybean": (GREEN, None, "white")}
+    left = np.zeros(len(share))
+    y = np.arange(len(share))[::-1]
+    for g in GORDER:
+        col, hatch, txt = fills[g]
+        ax.barh(y, share[g], left=left, color=col, hatch=hatch, edgecolor=BLUE if col in ("white", LIGHTBLUE) else "white",
+                linewidth=1.2, height=0.62, label=g)
+        for yi, l, v in zip(y, left, share[g]):
+            if v >= 9:
+                ax.text(l + v / 2, yi, f"{v:.0f}%", ha="center", va="center",
+                        color=txt, fontsize=11, fontweight="bold",
+                        bbox=None if txt == "white" else dict(facecolor="white", edgecolor="none", pad=1))
+        left += share[g].values
+    ax.set_yticks(y, share.index)
+    ax.tick_params(axis="y", colors=INK, labelsize=12, length=0)
+    ax.set_xticks([])
+    ax.set_xlim(0, 100)
+    for s in ["left", "bottom"]:
+        ax.spines[s].set_visible(False)
+    ax.legend(loc="lower left", bbox_to_anchor=(0, 1.0), ncol=4, frameon=False,
+              fontsize=11, handlelength=1.6)
+    ax.set_title("Corn holds about two-thirds of plot-years; soybeans replaced oats", pad=34)
+    source(fig)
+    save(fig, "stacked_after")
+META["stacked"] = dict(values=share.reset_index().to_dict("records"))
+
+# ================================================================ 4. line
+# Rotation plots grow corn only every 2nd or 3rd year, so we average by decade
+# (2020-21 is folded into the 2010s).
+lf = py[(py.fert == "Fertilized") & (py.year >= 1904)].copy()
+lf["decade"] = (lf.year.clip(upper=2019) // 10) * 10
+ln = lf.groupby(["year", "system"])["yield_bu"].mean().unstack()[ORDER]   # yearly, for "before"
+smooth = lf.groupby(["decade", "system"])["yield_bu"].mean().unstack()[ORDER].round(0)
+table("line", smooth.reset_index().rename(columns={"decade": "Decade"}))
+
+with plt.rc_context(BAD):
+    fig, ax = plt.subplots(figsize=SIZE)
+    for i, s in enumerate(ORDER):
+        ax.plot(ln.index, ln[s], color=BAD_COLORS[i], lw=0.8, label=s)
+    ax.legend(loc="upper left")
+    ax.grid(True, color="#eeeeee")
+    ax.set_title("Yield over time")
+    save(fig, "line_before")
+
+with plt.rc_context(GOOD):
+    fig, ax = plt.subplots(figsize=SIZE)
+    styles = {"Continuous corn": (ORANGE, ":", 2.6),
+              "2-year rotation": (GREEN, "--", 2.2),
+              "3-year rotation": (BLUE, "-", 2.4)}
+    for s in ORDER:
+        c, ls, lw = styles[s]
+        ser = smooth[s].dropna()
+        ax.plot(ser.index + 5, ser.values, color=c, ls=ls, lw=lw,
+                marker={"Continuous corn": "o", "2-year rotation": "^", "3-year rotation": "s"}[s],
+                ms=7, markerfacecolor="white", markeredgewidth=1.6)
+        dy = {"3-year rotation": 14, "2-year rotation": -14, "Continuous corn": 0}[s]
+        ax.annotate(f"{s}\n{ser.iloc[-1]:.0f} bu/acre", (ser.index[-1] + 5, ser.iloc[-1]),
+                    xytext=(8, dy), textcoords="offset points", va="center",
+                    fontsize=11, color=INK)
+    ax.set_xlim(1900, 2022)
+    ax.set_xticks(range(1900, 2021, 20), [f"{d}s" for d in range(1900, 2021, 20)])
+    ax.set_ylim(0, None)
+    ax.grid(axis="y", color=GRID)
+    ax.set_ylabel("Corn yield (bushels per acre)")
+    ax.set_title("Corn yields roughly tripled since the 1930s; rotation kept its lead", pad=26)
+    subtitle(ax, "Average corn yield on fertilized plots, by decade")
+    source(fig)
+    save(fig, "line_after")
+META["line"] = dict(
+    values=smooth.reset_index().to_dict("records"))
+
+# ================================================================ 5. pie
+p5 = mp[(mp.phase == 5) & mp.crop.isin(CROPGROUP)]
+pie_raw = p5.crop.value_counts()
+pie = p5.crop.map(CROPGROUP).value_counts()
+pie = (pie / pie.sum() * 100).round(0)
+pie = pie[["Corn", "Soybean", "Oats", "Hay or alfalfa"]]
+table("pie", pie.rename("Share of plot-years (%)").reset_index().rename(columns={"crop": "Crop"}))
+
+with plt.rc_context(BAD):
+    fig, ax = plt.subplots(figsize=SIZE)
+    ax.pie(pie_raw.values, colors=BAD_COLORS, explode=[0.06] * len(pie_raw),
+           shadow=True, startangle=20)
+    ax.legend(pie_raw.index, loc="center left", bbox_to_anchor=(1, 0.5))
+    ax.set_title("crops")
+    save(fig, "pie_before")
+
+with plt.rc_context(GOOD):
+    fig, ax = plt.subplots(figsize=SIZE)
+    cols = [BLUE, GREEN, "white", LIGHTBLUE]
+    hatches = [None, None, "...", "\\\\"]
+    wedges, _ = ax.pie(pie.values, colors=cols, startangle=90, counterclock=False,
+                       wedgeprops=dict(edgecolor=BLUE, linewidth=1.5))
+    for w_, h in zip(wedges, hatches):
+        if h:
+            w_.set_hatch(h)
+    for w_, (name, v) in zip(wedges, pie.items()):
+        ang = np.deg2rad((w_.theta1 + w_.theta2) / 2)
+        x, y = np.cos(ang), np.sin(ang)
+        ax.annotate(f"{name}  {v:.0f}%", xy=(x * 0.98, y * 0.98), xytext=(x * 1.32, y * 1.22),
+                    ha="left" if x > 0 else "right", va="center", fontsize=12,
+                    arrowprops=dict(arrowstyle="-", color=INK2, lw=1))
+    ax.set_title("Corn filled nearly two-thirds of plot-years, 1998–2021", pad=12)
+    ax.set_aspect("equal")
+    source(fig)
+    save(fig, "pie_after")
+META["pie"] = dict(values=pie.to_dict())
+
+# ================================================================ 6. boxplot
+bx = py[(py.phase == 5) & (py.fert == "Fertilized")]
+data = [bx[bx.system == s]["yield_bu"].values for s in ORDER]
+bsum = bx.groupby("system")["yield_bu"].describe()[["count", "min", "25%", "50%", "75%", "max"]].loc[ORDER].round(0)
+table("boxplot", bsum.reset_index().rename(columns={"system": "Crop system", "count": "Years",
+                                                       "50%": "Median", "25%": "25th percentile",
+                                                       "75%": "75th percentile"}))
+
+with plt.rc_context(BAD):
+    fig, ax = plt.subplots(figsize=SIZE)
+    bp = ax.boxplot(data, patch_artist=True, widths=0.5)
+    for patch, c in zip(bp["boxes"], BAD_COLORS):
+        patch.set_facecolor(c)
+        patch.set_edgecolor(c)
+    ax.set_xticks([1, 2, 3], ["3", "4", "5"])
+    save(fig, "box_before")
+
+with plt.rc_context(GOOD):
+    fig, ax = plt.subplots(figsize=SIZE)
+    bp = ax.boxplot(data, widths=0.45, patch_artist=True, showfliers=False,
+                    medianprops=dict(color=INK, lw=2.5),
+                    boxprops=dict(facecolor=LIGHTBLUE, edgecolor=BLUE, lw=1.5),
+                    whiskerprops=dict(color=BLUE, lw=1.5), capprops=dict(color=BLUE, lw=1.5))
+    rng = np.random.default_rng(1)
+    for i, d_ in enumerate(data, start=1):
+        ax.scatter(i + rng.uniform(-0.12, 0.12, len(d_)), d_, s=22, facecolor="white",
+                   edgecolor=INK, lw=1, zorder=3)
+        med = np.median(d_)
+        ax.text(i + 0.27, med, f"median {med:.0f}", va="center", fontsize=11, color=INK,
+                bbox=dict(facecolor="white", edgecolor="none", pad=1), zorder=4)
+    ax.set_xticks([1, 2, 3], [f"{s}\n(n = {len(d_)} years)" for s, d_ in zip(ORDER, data)])
+    ax.tick_params(axis="x", colors=INK)
+    ax.set_xlim(0.5, 3.9)
+    ax.set_ylim(0, None)
+    ax.grid(axis="y", color=GRID)
+    ax.set_ylabel("Corn yield (bushels per acre)")
+    ax.set_title("Rotation lifts the whole range of yields, not just the average", pad=26)
+    subtitle(ax, "Fertilized plots, 1998–2021. Each dot is one year.")
+    source(fig)
+    save(fig, "box_after")
+META["box"] = dict(values=bsum.reset_index().to_dict("records"))
+
+# ================================================================ 7. scatter
+sc = py[py.population.notna() & (py.fert == "Fertilized")].copy()
+sc["pop_k"] = (sc.population / 1000).round(1)
+table("scatter", sc[["year", "system", "pop_k", "yield_bu"]].round(1).rename(columns={
+    "year": "Year", "system": "Crop system", "pop_k": "Plants per acre (thousands)",
+    "yield_bu": "Corn yield (bu/acre)"}))
+r = np.corrcoef(sc.pop_k, sc.yield_bu)[0, 1]
+
+with plt.rc_context(BAD):
+    fig, ax = plt.subplots(figsize=SIZE)
+    for i, s in enumerate(ORDER):
+        q = sc[sc.system == s]
+        ax.scatter(q.population, q.yield_bu, s=6, color=BAD_COLORS[i], label=s)
+    ax.legend(loc="upper left", markerscale=0.8)
+    save(fig, "scatter_before")
+
+with plt.rc_context(GOOD):
+    fig, ax = plt.subplots(figsize=SIZE)
+    marks = {"Continuous corn": ("o", ORANGE), "2-year rotation": ("^", GREEN),
+             "3-year rotation": ("s", BLUE)}
+    for s in ORDER:
+        m, c = marks[s]
+        q = sc[sc.system == s]
+        ax.scatter(q.pop_k, q.yield_bu, s=46, marker=m, facecolor="white",
+                   edgecolor=c, lw=1.6, label=s, zorder=3)
+    ax.legend(loc="upper left", frameon=False, fontsize=11)
+    ax.grid(color=GRID)
+    ax.set_xlabel("Plants per acre (thousands)")
+    ax.set_ylabel("Corn yield (bushels per acre)")
+    ax.set_title("Plots planted more densely tended to yield more", pad=26)
+    subtitle(ax, f"Fertilized corn plots, {sc.year.min()}–{sc.year.max()}. Each mark is one plot-year.")
+    source(fig)
+    save(fig, "scatter_after")
+META["scatter"] = dict(n=len(sc), r=round(r, 2), years=[int(sc.year.min()), int(sc.year.max())],
+                       xmin=sc.pop_k.min(), xmax=sc.pop_k.max())
+
+# maidr: an interactive, screen-reader and sonification-ready version
+try:
+    import maidr
+    maidr.set_backend(use_maidr=False)
+    maidr.set_use_cdn(True)  # load the maidr JavaScript from the jsDelivr CDN
+    fig, ax = plt.subplots(figsize=SIZE)
+    ax.scatter(sc.pop_k, sc.yield_bu, s=30, facecolor="white", edgecolor=BLUE)
+    ax.set_xlabel("Plants per acre (thousands)")
+    ax.set_ylabel("Corn yield (bushels per acre)")
+    ax.set_title("Plots planted more densely tended to yield more")
+    maidr.save_html(ax, file=os.path.join(IMG, "scatter_maidr.html"))
+    plt.close(fig)
+except Exception as e:  # maidr is optional
+    print("maidr skipped:", e)
+
+# ================================================================ 8. coefficient plot
+mod_df = py[py.phase >= 4].copy()        # 1968-2021: stable treatments
+mod_df["decade"] = (mod_df.year - 2000) / 10
+m1 = smf.ols("yield_bu ~ C(system, Treatment('Continuous corn')) + C(fert, Treatment('Not fertilized')) + decade",
+             data=mod_df).fit(cov_type="HC1")
+names = {"C(system, Treatment('Continuous corn'))[T.2-year rotation]": "2-year rotation\n(vs. continuous corn)",
+         "C(system, Treatment('Continuous corn'))[T.3-year rotation]": "3-year rotation\n(vs. continuous corn)",
+         "C(fert, Treatment('Not fertilized'))[T.Fertilized]": "Fertilized\n(vs. not fertilized)",
+         "decade": "Each additional\ndecade"}
+cf = pd.DataFrame({"term": [names[k] for k in names],
+                   "raw": list(names),
+                   "est": [m1.params[k] for k in names],
+                   "lo": [m1.conf_int().loc[k, 0] for k in names],
+                   "hi": [m1.conf_int().loc[k, 1] for k in names]}).round(1)
+table("coefficients", cf.drop(columns="raw").assign(term=lambda d: d.term.str.replace("\n", " "))
+      .rename(columns={"term": "Term", "est": "Estimate (bu/acre)", "lo": "95% CI low", "hi": "95% CI high"}))
+
+with plt.rc_context(BAD):
+    fig, ax = plt.subplots(figsize=SIZE)
+    yy = np.arange(len(cf))
+    ax.errorbar(cf.est, yy, xerr=[cf.est - cf.lo, cf.hi - cf.est], fmt="o", ms=3,
+                color="#ff3b30", ecolor="#ffcc00", lw=0.8)
+    ax.set_yticks(yy, cf.raw, fontsize=5)
+    save(fig, "coef_before")
+
+with plt.rc_context(GOOD):
+    fig, ax = plt.subplots(figsize=(7.6, 4.6))
+    cs = cf.sort_values("est")
+    yy = np.arange(len(cs))
+    ax.axvline(0, color=INK2, lw=1.2, ls="--")
+    ax.text(0, len(cs) - 0.4, " no effect", color=INK2, fontsize=10, va="bottom")
+    ax.hlines(yy, cs.lo, cs.hi, color=BLUE, lw=2.4)
+    ax.plot(cs.est, yy, "o", color=BLUE, ms=9, markeredgecolor="white", markeredgewidth=1.5)
+    for y_, r_ in zip(yy, cs.itertuples()):
+        ax.text(r_.hi + 2, y_, f"{r_.est:+.0f}  [{r_.lo:.0f}, {r_.hi:.0f}]", va="center", fontsize=11)
+    ax.set_yticks(yy, cs.term)
+    ax.tick_params(axis="y", colors=INK, labelsize=11, length=0)
+    ax.spines["left"].set_visible(False)
+    ax.set_xlim(min(-5, cs.lo.min() - 5), cs.hi.max() * 1.35)
+    ax.set_ylim(-0.6, len(cs) - 0.1)
+    ax.set_xlabel("Change in corn yield (bushels per acre), with 95% confidence interval")
+    ax.grid(axis="x", color=GRID)
+    ax.set_title("Fertilizer and rotation each add tens of bushels", pad=26)
+    subtitle(ax, f"Linear regression, plot-year data 1968–2021 (n = {int(m1.nobs)})")
+    source(fig)
+    save(fig, "coef_after")
+META["coef"] = dict(values=cf.drop(columns="raw").to_dict("records"), n=int(m1.nobs))
+
+# ================================================================ 9. marginal effect plot
+me_df = py[py.year >= 1955].copy()      # LNPK-era treatment comparison
+me_df["decade"] = (me_df.year - 2000) / 10
+me_df["F"] = (me_df.fert == "Fertilized").astype(int)
+m2 = smf.ols("yield_bu ~ F * decade + C(system)", data=me_df).fit(cov_type="HC1")
+yrs = np.arange(1955, 2022)
+dec = (yrs - 2000) / 10
+V = m2.cov_params()
+b, bi = m2.params["F"], m2.params["F:decade"]
+me = b + bi * dec
+se = np.sqrt(V.loc["F", "F"] + dec ** 2 * V.loc["F:decade", "F:decade"] + 2 * dec * V.loc["F", "F:decade"])
+lo95, hi95 = me - 1.96 * se, me + 1.96 * se
+mef = pd.DataFrame({"Year": yrs, "Effect of fertilizer (bu/acre)": me.round(1),
+                    "95% CI low": lo95.round(1), "95% CI high": hi95.round(1)})
+table("marginal_effect", mef[mef.Year % 5 == 0])
+
+with plt.rc_context(BAD):
+    fig, ax = plt.subplots(figsize=SIZE)
+    ax.plot(yrs, me, color="#ff3b30", lw=1)
+    ax.fill_between(yrs, lo95, hi95, color="#ff3b30", alpha=0.15)
+    ax.set_ylabel("dy/dx")
+    ax.set_xlabel("year")
+    save(fig, "me_before")
+
+with plt.rc_context(GOOD):
+    fig, ax = plt.subplots(figsize=SIZE)
+    ax.fill_between(yrs, lo95, hi95, color=LIGHTBLUE, lw=0)
+    ax.plot(yrs, lo95, color=BLUE, lw=1, ls="--")
+    ax.plot(yrs, hi95, color=BLUE, lw=1, ls="--")
+    ax.plot(yrs, me, color=BLUE, lw=2.6)
+    ax.axhline(0, color=INK2, lw=1.2)
+    ax.text(1956, 2, "0 = fertilizer makes no difference", color=INK2, fontsize=10, va="bottom")
+    for yr in (1960, 2020):
+        i = yr - 1955
+        ax.annotate(f"{yr}: +{me[i]:.0f}", (yr, me[i]), xytext=(0, -22), textcoords="offset points",
+                    ha="left" if yr < 2000 else "right", fontsize=11, fontweight="bold",
+                    bbox=dict(facecolor="white", edgecolor="none", pad=1))
+    ax.annotate("95% confidence\ninterval (dashed)", (1990, hi95[1990 - 1955]), xytext=(1972, hi95.max() + 8),
+                fontsize=10, color=INK2, arrowprops=dict(arrowstyle="-", color=INK2))
+    ax.set_xlim(1955, 2021)
+    ax.set_ylim(-10, hi95.max() + 30)
+    ax.grid(axis="y", color=GRID)
+    ax.set_ylabel("Extra bushels per acre\nfrom fertilizer")
+    ax.set_title("Fertilizer's payoff appears to have grown over time", pad=26)
+    subtitle(ax, "Estimated effect of fertilizer by year, 1955–2021 (linear interaction model)")
+    source(fig)
+    save(fig, "me_after")
+META["me"] = dict(y1960=round(me[5], 0), y2020=round(me[65], 0),
+                  ci1960=[round(lo95[5], 0), round(hi95[5], 0)],
+                  ci2020=[round(lo95[65], 0), round(hi95[65], 0)], n=int(m2.nobs))
+
+with open(os.path.join(DAT, "summary.json"), "w") as f:
+    json.dump(META, f, indent=1, default=float)
+print(json.dumps(META, indent=1, default=float))
