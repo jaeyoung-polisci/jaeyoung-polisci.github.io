@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Accessible Charts Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE  a friendly campus guide: calm, plain words, lots of air
+   IDEA   a field trial: start from the untreated plot and apply one treatment at a time
+   PICTURE the makeover studio: one large chart that changes as each fix is ticked
+   COLOUR white ground, near-black ink, one deep blue (#1757ac) shared with the charts, corn gold only for focus
+   TYPE   Atkinson Hyperlegible Next, built for low-vision readers
+   LAYOUT title, short explainer, then the studio (fixes left, chart right); everything else folds away */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1216);--ink:light-dark(#191919,#eceff3);--ink2:light-dark(#4d4d4d,#b6bdc7);--blue:light-dark(#1757ac,#9cc2f5);--soft:light-dark(#f1f5fb,#17202b);--line:light-dark(#dde2e9,#2a3340);--panel:light-dark(#fafbfc,#151a21)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Atkinson Hyperlegible Next","Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+a{color:var(--blue);text-underline-offset:3px}
+:focus-visible{outline:3px solid #f2b705;outline-offset:2px}
+.skip{position:absolute;left:-999px;top:8px;background:#f2b705;color:#111;padding:8px 14px;z-index:9}.skip:focus{left:16px}
+.band{padding-block:clamp(32px,5vw,64px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1160px;margin-inline:auto}
+h1{font-size:clamp(36px,5.5vw,54px);line-height:1.05;letter-spacing:-.02em;margin:0 0 16px;font-weight:800;text-wrap:balance;max-width:16ch}
+h2{font-size:clamp(28px,3.4vw,38px);line-height:1.1;letter-spacing:-.01em;margin:0 0 12px;text-wrap:balance}
+h3{font-size:20px;line-height:1.25;margin:0 0 6px}
+p{max-width:66ch;margin:0 0 14px}
+.lede{font-size:clamp(19px,2.1vw,22px);color:var(--ink2);max-width:52ch}
+.draft{font-size:14px;color:var(--ink2);border:1px solid var(--line);border-radius:999px;padding:3px 12px;display:inline-block}
+header.band{padding-bottom:18px}
+.layout{display:grid;grid-template-columns:250px minmax(0,1fr);border-top:1px solid var(--line)}
+.secnav{border-right:1px solid var(--line);background:var(--panel)}
+.secnav>div{position:sticky;top:0;display:flex;flex-direction:column;gap:2px;padding:20px 12px;max-height:100vh;overflow-y:auto}
+.secnav a{display:flex;align-items:center;gap:10px;padding:10px 12px;min-height:48px;text-decoration:none;color:var(--ink2);font-weight:600;font-size:15.5px;line-height:1.25;border-radius:8px;border-left:4px solid transparent}
+.secnav a:hover{background:var(--bg)}
+.secnav a .n{flex:none;display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;border:1.5px solid currentColor;font-size:13px}
+.secnav a[aria-current=page]{color:var(--blue);background:var(--bg);border-left-color:#1757ac}
+.secnav a[aria-current=page] .n{background:#1757ac;border-color:#1757ac;color:#fff}
+.layout .wrap{max-width:1040px;margin-inline:0}
+h2.sub{margin-top:52px;padding-top:28px;border-top:1px solid var(--line)}
+@media(max-width:1000px){.layout{grid-template-columns:200px minmax(0,1fr)}.secnav a{font-size:14.5px;padding:9px 8px}}
+@media(max-width:620px){.layout{grid-template-columns:minmax(0,1fr)}.secnav{position:sticky;top:0;z-index:5;border-right:0;border-bottom:1px solid var(--line)}
+.secnav>div{position:static;flex-direction:row;overflow-x:auto;padding:6px 10px;max-height:none}.secnav a{flex:none;border-left:0;border-bottom:3px solid transparent;border-radius:0}.secnav a[aria-current=page]{border-bottom-color:#1757ac}}
+.view{display:none;min-height:60vh}.view.active{display:block}
+.next{margin-top:34px;max-width:none;text-align:right}
+.nextbtn{display:inline-flex;align-items:center;min-height:48px;padding:8px 20px;border-radius:10px;background:#1757ac;color:#fff;text-decoration:none;font-weight:700}
+.who{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:20px}
+.wc{border:1px solid var(--line);border-radius:12px;padding:18px 20px;background:var(--bg)}
+.wc h3{font-size:20px;margin:0 0 2px}
+.wc .meta{font-size:14.5px;color:var(--ink2);margin:0 0 10px}
+.wc dl{margin:0}.wc dt{font-weight:700;font-size:14px;color:var(--blue);margin-top:8px}.wc dd{margin:2px 0 0;font-size:15.5px}
+.wc ul{margin:4px 0 0;padding-left:18px;font-size:15.5px}.wc li{margin:5px 0}
+.gloss{margin-top:26px;border-radius:12px;background:var(--soft);padding:18px 22px}
+.gloss h3{margin:0 0 8px}
+.gloss dl{display:grid;grid-template-columns:minmax(0,12em) minmax(0,1fr);gap:8px 18px;margin:0}
+.gloss dt{font-weight:700}.gloss dd{margin:0;font-size:15.5px}
+.note2{margin-top:18px;font-size:16px;max-width:75ch}
+.soft{background:var(--soft)}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:22px}
+.card{background:var(--bg);border-radius:10px;padding:18px 20px;border:1px solid var(--line)}
+.card .big{font-size:30px;font-weight:800;line-height:1.1;color:var(--blue);margin-bottom:6px}
+.card p{margin:0;font-size:16px}
+.goodnews{margin-top:22px;font-size:18px;max-width:70ch}
+details.more{margin-top:18px}
+summary{cursor:pointer;color:var(--blue);font-weight:600;min-height:44px;display:flex;align-items:center}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;font-size:15px;margin:6px 0 10px}
+caption{text-align:left;font-weight:600;color:var(--ink2);padding-bottom:6px}
+th,td{border-bottom:1px solid var(--line);padding:6px 12px;text-align:left;vertical-align:top}
+thead th{border-bottom:2px solid var(--ink2)}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+/* studio */
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 22px}
+.tabs button{font:inherit;font-size:15px;min-height:44px;padding:6px 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.tabs button[aria-selected=true]{background:#1757ac;border-color:#1757ac;color:#fff}
+.studio{max-width:980px}
+.fixh{font-size:19px;margin:22px 0 10px}
+.fixes{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:8px}
+.fix{border:1.5px solid var(--line);border-radius:10px;background:var(--bg)}
+.fix.on{border-color:#1757ac;background:#eef4fc}
+.fix:has(details[open]){grid-column:1/-1}
+details.code{border-top:1px solid var(--line);margin:0 10px;padding:6px 0 8px}
+details.code summary{cursor:pointer;font-size:14.5px;font-weight:600;color:var(--blue);min-height:32px;display:flex;align-items:center;gap:6px}
+.langs{display:flex;gap:6px;margin:6px 0 10px;flex-wrap:wrap}
+.lg{font:inherit;font-size:14px;min-height:36px;padding:4px 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.lg[aria-pressed=true]{background:#1757ac;border-color:#1757ac;color:#fff}
+.cmp{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.cmp pre{margin:0;font-size:14px;line-height:1.6;max-height:none;overflow:visible;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bg);padding:10px 12px}
+.cmp .ln{display:block;padding-left:10px;border-left:3px solid transparent;min-height:1.6em}
+.cmp .ln.cha{border-left-color:#0b6e3f}.cmp .ln.chd{border-left-color:#a4262c}
+mark.ins{background:#dcf2e4;color:inherit;text-decoration:underline 2px #0b6e3f;text-underline-offset:3px;border-radius:2px}
+mark.del{background:#fbe3e3;color:inherit;text-decoration:line-through 1.5px #a4262c;border-radius:2px}
+.clh{font-weight:400;color:var(--ink2);margin-left:6px}
+.cl{margin:0 0 4px;font-size:13.5px;font-weight:700}.cl.bef{color:#a4262c}.cl.aft{color:#0b6e3f}
+.cnote{font-size:13.5px;color:var(--ink2);margin:8px 0 0}
+
+.fix label{display:grid;grid-template-columns:26px minmax(0,1fr);gap:10px;padding:9px 4px;cursor:pointer;align-items:center;min-height:46px}
+.fix input{width:22px;height:22px;margin:0;accent-color:#1757ac}
+.fix b{display:block;font-size:17px;line-height:1.3}
+.fix.on b{color:var(--blue)}
+.tags{display:flex;flex-wrap:wrap;gap:4px}.key.gk{color:#123f7d;background:#dde9f9}
+.key{display:inline-block;margin-top:3px;font-size:12.5px;font-weight:700;color:#7a4a00;background:#fdf0c8;border-radius:4px;padding:1px 7px}
+.ctl{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;align-items:center}
+button.btn{font:inherit;font-size:15px;min-height:44px;padding:6px 16px;border-radius:8px;border:1.5px solid #1757ac;background:var(--bg);color:var(--blue);cursor:pointer}
+button.btn.solid{background:#1757ac;color:#fff}
+.count{font-size:15px;color:var(--ink2)}
+.frame{background:#fff;color:#191919;border-radius:12px;border:1px solid var(--line);padding:clamp(14px,2vw,24px)}
+.ct{font-weight:800;line-height:1.2;margin:0 0 2px;transition:all .2s}
+.cs{margin:0 0 6px;font-size:14px;color:#555}
+.ct.bad{font-weight:400;font-size:12px;color:#b8b8b8;text-align:center}
+.ct.good{font-size:clamp(17px,2vw,20px)}
+.fig{position:relative;height:clamp(290px,36vw,380px)}
+.stick{position:sticky;top:0;z-index:3;background:var(--bg);padding:8px 0 10px;box-shadow:0 10px 12px -12px rgba(0,0,0,.35)}
+.stick .what{min-height:0;margin-top:8px;padding:6px 12px;font-size:14.5px}
+@media(min-height:480px) and (min-width:621px){.stick .fig{height:min(clamp(200px,30vw,340px),32vh)}.stick .frame{padding:10px 16px}.stick .cs{margin-bottom:2px}}
+@media(max-height:479px),(max-width:620px){.stick{position:static;box-shadow:none}}
+.fig svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.src{font-size:12.5px;color:#555;margin:6px 0 0}
+.frame{position:relative}
+.sim{border:0;margin:0 0 12px;padding:0}
+.sim legend{font-weight:700;font-size:15.5px;padding:0;margin-bottom:6px}
+.simopts{display:flex;flex-wrap:wrap;gap:6px}
+.simopts label{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--line);border-radius:999px;padding:5px 12px 5px 8px;font-size:14.5px;cursor:pointer;min-height:40px;background:var(--bg)}
+.simopts input{width:18px;height:18px;margin:0;accent-color:#1757ac}
+.simopts label:has(input:checked){border-color:#1757ac;background:var(--soft);font-weight:700}
+.simnote{font-size:15px;color:var(--ink2);margin:8px 0 0;max-width:none;min-height:1.5em}
+.sr{position:absolute;inset:0;z-index:2;background:#11161d;color:#f3f5f8;border-radius:12px;padding:clamp(18px,3vw,32px);display:flex;flex-direction:column;justify-content:center;gap:12px;font-size:17px}
+.sr[hidden],.glare[hidden]{display:none}
+.glare{position:absolute;inset:0;z-index:1;pointer-events:none;border-radius:12px;background:radial-gradient(ellipse 55% 60% at 50% 50%,rgba(255,255,255,.92),rgba(255,255,255,.55) 45%,rgba(255,255,255,0) 75%)}
+.sr .say{font-size:clamp(18px,2.2vw,22px);line-height:1.45;max-width:60ch}
+.sr .hint{font-size:15px;color:#c3cad4;max-width:60ch}
+.sr button{align-self:flex-start;background:#f2b705;color:#111;border:0;border-radius:8px;font:inherit;font-weight:700;font-size:15px;min-height:44px;padding:6px 18px;cursor:pointer}
+.what{margin-top:12px;border-left:4px solid #f2b705;background:var(--panel);padding:10px 14px;border-radius:0 8px 8px 0;font-size:15.5px;min-height:48px}
+.what b{color:var(--ink)}
+.pulse{animation:pulse .45s ease-out}
+@keyframes pulse{from{opacity:.25;transform:scale(.985)}to{opacity:1;transform:none}}
+.access{margin-top:14px;border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--panel)}
+.access h3{font-size:16px;margin:0 0 4px}
+.access p{font-size:15.5px;margin:0 0 8px;max-width:none}
+.maidr iframe{width:100%;height:520px;border:1px solid var(--line);border-radius:8px;background:#fff;margin-top:8px}
+kbd{font:inherit;font-size:13.5px;border:1px solid var(--ink2);border-bottom-width:2px;border-radius:4px;padding:0 5px;white-space:nowrap}
+/* checklist */
+.ckhead{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap}
+.meter{min-width:200px}.meter b{font-size:34px;line-height:1}
+.mbar{height:10px;background:var(--line);border-radius:5px;overflow:hidden;margin-top:6px}.mbar i{display:block;height:100%;width:0;background:#1757ac;transition:width .2s}
+.ck4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:18px}
+.ckc{background:var(--bg);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.ckc h3{margin:0;padding:10px 14px;font-size:16px;background:#1757ac;color:#fff}
+.ckc label{display:grid;grid-template-columns:22px minmax(0,1fr);gap:8px;padding:10px 14px;border-top:1px solid var(--line);cursor:pointer;align-items:start}
+.ckc label:first-of-type{border-top:0}
+.ckc input{width:20px;height:20px;margin:1px 0 0;accent-color:#1757ac}
+.ckc b{display:block;font-size:15.5px;line-height:1.3}
+.ckc span{display:block;font-size:14px;color:var(--ink2);line-height:1.35;margin-top:2px}
+.ckc label:has(input:checked) b{text-decoration:line-through;text-decoration-color:#1757ac}
+table.howto{font-size:14.5px}
+.grp h3{font-size:18px;margin:14px 0 4px;color:var(--blue)}
+.ci{border-top:1px solid var(--line);padding:8px 0}
+.ci label{display:grid;grid-template-columns:26px minmax(0,1fr);gap:10px;cursor:pointer}
+.ci input{width:22px;height:22px;margin:2px 0 0;accent-color:#1757ac}
+.ci b{font-size:16.5px}
+.ci .q{display:block;font-size:15px;color:var(--ink2);line-height:1.45}
+.ci details{margin-left:36px;font-size:14.5px}
+.ci details summary{min-height:32px;font-size:14.5px}
+.ci details p{margin:0 0 4px;font-size:14.5px}
+.score{font-size:18px;font-weight:800;margin-top:8px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,4vw,56px)}
+.tgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:18px}
+.tcard{border:1px solid var(--line);border-radius:12px;padding:16px 18px;background:var(--bg)}
+.tcard h3{font-size:19px;margin:0 0 4px;color:var(--blue)}
+.tcard .prob{font-size:15px;color:var(--ink2);margin:0 0 8px;font-style:italic}
+.tcard ul{margin:0;padding-left:18px;font-size:15px}.tcard li{margin:6px 0}
+.tcard details,.tcard ol,.tcard details p{font-size:14.5px}
+.caution{font-size:14.5px;background:#fdf0c8;color:#3b2a00;border-radius:8px;padding:8px 10px;margin:10px 0 0}
+.caution a{color:#5a3b00}
+.tools{list-style:none;padding:0;margin:0}
+.tools li{border-top:1px solid var(--line);padding:10px 0}
+.tools a{font-weight:800}
+.tools p{margin:2px 0 0;font-size:15.5px}
+.warn{border:2px solid #f2b705;border-radius:10px;padding:16px 20px}
+.warn p{font-size:16px}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px;font-size:13.5px;line-height:1.45;max-height:480px;overflow:auto}
+footer{border-top:1px solid var(--line);font-size:15px;color:var(--ink2)}
+footer li{margin:4px 0}
+@media(max-width:1000px){.ck4,.tgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.ck4,.tgrid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:860px){.who{grid-template-columns:minmax(0,1fr)}.gloss dl{grid-template-columns:minmax(0,1fr)}.gloss dd{margin-bottom:6px}
+.three,.cg,.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:5px 6px}.maidr iframe{height:460px}}
+@media(prefers-reduced-motion:reduce){.pulse{animation:none}.ct{transition:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+<filter id="f-deut" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0.367 0.861 -0.228 0 0 0.280 0.673 0.047 0 0 -0.012 0.043 0.969 0 0 0 0 0 1 0"/></filter>
+<filter id="f-trit" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="1.256 -0.077 -0.179 0 0 -0.078 0.931 0.148 0 0 0.005 0.691 0.304 0 0 0 0 0 1 0"/></filter>
+</defs></svg>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="band"><div class="wrap">
+ <p class="draft">Draft for review</p>
+ <h1>Make your charts work for everyone</h1>
+ <p class="lede">A short, hands-on guide for students, staff and faculty. Tick one fix at a time and watch a messy chart become a clear one.</p>
+</div></header>
+<div class="layout">
+<nav class="secnav" aria-label="Sections"><div id="secnav"></div></nav>
+
+<main id="main">
+<section class="band view soft" id="what" aria-labelledby="what-h"><div class="wrap">
+ <h2 id="what-h">What does “accessible” mean for a chart?</h2>
+ <p>Accessibility means people can use something no matter how they see, hear, move or think. A chart is accessible when everyone can get the same information from it, not only people who see it clearly on a large screen.</p>
+ <div class="three">
+  <div class="card"><div class="big">1 in 12 men</div><p>has some color vision deficiency (about 1 in 200 women). Red and green bars can look the same to them.</p></div>
+  <div class="card"><div class="big">Screen readers</div><p>Blind readers use software that reads the page out loud. It can't describe a picture by itself. You add alt text, a short written description, and that is what it reads.</p></div>
+  <div class="card"><div class="big">Anyone, any day</div><p>A phone in bright sun, a dim projector, a black-and-white printout, a slow connection. Small, pale or color-only charts fail here too.</p></div>
+ </div>
+ <p class="goodnews"><b>The good news:</b> the fixes are small, and they make the chart clearer for every reader. Accessible and good-looking go together.</p>
+
+ <h2 id="who-h" class="sub">Who we design for</h2>
+ <p>People read charts in different ways. For each group: how they read, what gets in their way, and what helps and why. Terms in <b>bold</b> are explained at the bottom of this section.</p>
+ <div class="who">
+  <div class="wc"><h3>Blind readers</h3><p class="meta">Use a <b>screen reader</b> or a <b>braille display</b></p><dl>
+   <dt>What gets in the way</dt><dd>A chart is a picture. The software can't see it, so it says “image” or skips it, and the reader gets nothing.</dd>
+   <dt>What helps, and why</dt><dd><ul>
+    <li><b>Alt text</b>: a short written description attached to the image. The screen reader reads it in place of the picture, so the reader gets the main point.</li>
+    <li><b>A data table</b> with the same numbers: the reader can move cell by cell and find any value, the way a sighted reader scans the bars.</li>
+    <li>A downloadable data file (CSV), so they can explore it in their own tools.</li>
+    <li><b>Sonification</b>, where tools such as maidr play the data as rising and falling tones, so the reader can hear the shape of a trend.</li></ul></dd></dl></div>
+  <div class="wc"><h3>Readers with low vision</h3><p class="meta">Zoom the page to 200–400%, use a screen magnifier or high-contrast mode</p><dl>
+   <dt>What gets in the way</dt><dd>Small text, pale colors and thin lines blur or vanish. When zoomed in, they see only part of the chart, so a legend in a far corner means scrolling back and forth.</dd>
+   <dt>What helps, and why</dt><dd><ul>
+    <li>Strong <b>contrast</b>: at least 4.5:1 for text and 3:1 for bars and lines, so marks stand out from the background.</li>
+    <li>Text at least 12 px (9 pt) and thicker lines, so they survive blur.</li>
+    <li><b>Direct labels</b> next to the data, so readers never have to leave the part of the chart they're zoomed into.</li></ul></dd></dl></div>
+  <div class="wc"><h3>Readers with color vision deficiency</h3><p class="meta">About 1 in 12 men and 1 in 200 women. They read a normal screen.</p><dl>
+   <dt>What gets in the way</dt><dd>Some color pairs, most often red and green, look the same. If color is the only way to tell groups apart, the <b>legend</b> becomes useless.</dd>
+   <dt>What helps, and why</dt><dd><ul>
+    <li>A second clue besides color: patterns, line styles (solid, dashed), or marker shapes (circle, triangle).</li>
+    <li><b>Direct labels</b>, so nobody has to match a color to a legend.</li>
+    <li>Color-blind-safe palettes, such as ColorBrewer's (see Free tools).</li></ul></dd></dl></div>
+  <div class="wc"><h3>Deaf and hard-of-hearing readers</h3><p class="meta">Use captions and transcripts</p><dl>
+   <dt>What gets in the way</dt><dd>A chart explained only out loud, in a lecture or video, without the explanation on screen.</dd>
+   <dt>What helps, and why</dt><dd><ul>
+    <li>Accurate captions that include numbers and notation, so the spoken explanation isn't lost.</li>
+    <li>The chart's key point written on the slide or page, so it is available without sound.</li></ul></dd></dl></div>
+  <div class="wc"><h3>Readers with motor disabilities</h3><p class="meta">Use a keyboard only, a switch device or voice control instead of a mouse</p><dl>
+   <dt>What gets in the way</dt><dd>Interactive charts where values appear only on mouse hover, or that need dragging or tiny click targets.</dd>
+   <dt>What helps, and why</dt><dd><ul>
+    <li>Every feature works with the Tab, Enter and arrow keys.</li>
+    <li>A visible <b>keyboard focus</b> outline, so readers can see where they are.</li>
+    <li>Values shown on the chart or in a table, so nothing depends on hovering.</li></ul></dd></dl></div>
+  <div class="wc"><h3>Readers with cognitive or learning disabilities</h3><p class="meta">For example ADHD, dyslexia or an intellectual disability; may use text-to-speech</p><dl>
+   <dt>What gets in the way</dt><dd>Dense charts, jargon, many categories, and no hint of what to look at.</dd>
+   <dt>What helps, and why</dt><dd><ul>
+    <li>A <b>takeaway title</b> that says what to notice, so the reader knows where to look.</li>
+    <li>Plain words, five or fewer categories, and short notes on the chart.</li>
+    <li>Extra detail as an option (a section that opens on click), so it's there without crowding the page.</li></ul></dd></dl></div>
+  <div class="wc"><h3>Readers with seizure or motion sensitivity</h3><p class="meta">Photosensitive epilepsy, vestibular disorders</p><dl>
+   <dt>What gets in the way</dt><dd>Flashing content can trigger seizures. Heavy animation and motion can cause dizziness or nausea.</dd>
+   <dt>What helps, and why</dt><dd><ul>
+    <li>Nothing that flashes more than three times a second.</li>
+    <li>Little or no animation, with a pause button, and respect for the computer's “reduce motion” setting.</li></ul></dd></dl></div>
+  <div class="wc"><h3>Everyone, some of the time</h3><p class="meta">A temporary injury or a tough situation</p><dl>
+   <dt>Examples</dt><dd>A broken wrist (no mouse), recovery from eye surgery, a concussion, a phone in bright sun, a lecture video watched without sound, a dim projector, a black-and-white printout, a slow connection where images don't load.</dd>
+   <dt>What helps</dt><dd>The same fixes. A chart that works for the groups above works here too.</dd></dl></div>
+ </div>
+ <p class="note2"><b>Needs can conflict.</b> A long description helps a screen reader user but can overwhelm someone with a cognitive disability. Keep the main message short, and offer the extra detail as an option.</p>
+ <div class="gloss"><h3>Words you'll see in this guide</h3><dl>
+  <dt>Screen reader</dt><dd>Software that reads everything on the screen out loud (for example JAWS and NVDA on Windows, VoiceOver on Mac and iPhone). It reads text, not pictures.</dd>
+  <dt>Braille display</dt><dd>A device that shows the screen's text as raised dots that change under the reader's fingers.</dd>
+  <dt>Alt text</dt><dd>“Alternative text”: one or two sentences attached to an image that describe it. It isn't shown on screen; screen readers read it aloud. In Word or PowerPoint, right-click the image and choose the Alt Text option; on the web it's the image's alt attribute.</dd>
+  <dt>Data table</dt><dd>The numbers behind the chart, as a real table (not a picture of one), so screen readers can read it cell by cell.</dd>
+  <dt>Contrast ratio</dt><dd>How much darker one color is than another, from 1:1 (identical) to 21:1 (black on white). Accessibility standards ask for at least 4.5:1 for normal text and 3:1 for large text, bars and lines. A contrast checker calculates it for you.</dd>
+  <dt>Legend</dt><dd>The key that tells readers which color or symbol means what.</dd>
+  <dt>Direct label</dt><dd>A name or value written right next to the bar, line or slice it describes, so readers don't need the legend.</dd>
+  <dt>Takeaway title</dt><dd>A title that states the finding (“Rotation raises yield by 62%”) rather than the topic (“Yield by system”).</dd>
+  <dt>Keyboard focus</dt><dd>The outline that shows which button or link the keyboard is on.</dd>
+  <dt>Sonification</dt><dd>Turning data into sound, usually higher tones for bigger values, so trends can be heard.</dd>
+ </dl></div>
+ <p class="next"><a class="nextbtn" href="#studio">Next: Try a makeover →</a></p>
+</div></section>
+
+
+<section class="band view" id="studio" aria-labelledby="studio-h"><div class="wrap">
+ <h2 id="studio-h">Try a makeover</h2>
+ <p>Each chart starts with mistakes we see often. Tick a fix and watch what changes. Six fixes work for every chart, and one is specific to each chart type. The fixes are listed under the chart. The two marked <span class="key">Key for this chart</span> come first: they matter most for that type. When you pick a way to experience the chart, fixes marked <span class="key gk">Key for …</span> show what matters most for those readers. The data are real corn yields from the University of Illinois Morrow Plots, a field experiment running since 1876.</p>
+ <div class="tabs" role="tablist" aria-label="Chart type" id="tabs"></div>
+ <div class="studio" id="tabpanel" role="tabpanel">
+  <fieldset class="sim"><legend>Experience the chart as:</legend><div class="simopts" id="simopts"></div><p class="simnote" id="simnote" aria-live="polite"></p></fieldset>
+  <div class="stick">
+  <div class="frame" id="frame"><div class="sr" id="sr" hidden></div><div class="glare" id="glare" hidden></div>
+   <p class="ct" id="ct"></p><p class="cs" id="cs"></p>
+   <div class="fig"><svg id="svg" xmlns="http://www.w3.org/2000/svg"></svg></div>
+   <p class="src" id="src" hidden>Source: Morrow Plots data, University of Illinois (morrowplots R package).</p>
+  </div>
+  <div class="what" id="what-changed" aria-live="polite"></div>
+  </div>
+  <h3 class="fixh">Fixes: tick one at a time</h3>
+  <ul class="fixes" id="fixes" aria-label="Fixes"></ul>
+  <div class="ctl"><button class="btn solid" type="button" id="all">Apply all fixes</button><button class="btn" type="button" id="none">Start over</button><span class="count" id="count" aria-live="polite"></span></div>
+  <div class="access" id="access" hidden></div>
+ </div>
+ <p class="next"><a class="nextbtn" href="#checklist">Next: Checklist →</a></p>
+</div></section>
+
+<section class="band view soft" id="checklist" aria-labelledby="ck-h"><div class="wrap">
+ <div class="ckhead"><div><h2 id="ck-h">Before you share: 12 quick checks</h2>
+ <p>Based on <a href="https://chartability.fizz.studio/">Chartability</a>. Tick each one you can answer “yes”. Checks 10 and 11 apply only to interactive charts.</p></div>
+ <div class="meter" aria-live="polite"><b><span id="ckn">0</span>/12</b><div class="mbar" aria-hidden="true"><i id="ckbar"></i></div></div></div>
+ <div class="ck4"><div class="ckc"><h3>A. Say what it shows</h3><label><input type="checkbox" id="c1"><span><b>1. Title says the point</b><span>Would a reader get the finding from the title alone?</span></span></label><label><input type="checkbox" id="c2"><span><b>2. Everything is labeled</b><span>Axes, units, categories and source named in words?</span></span></label><label><input type="checkbox" id="c3"><span><b>3. Point is also in the text</b><span>Is the main finding written near the chart?</span></span></label></div><div class="ckc"><h3>B. Easy to see</h3><label><input type="checkbox" id="c4"><span><b>4. Not color alone</b><span>Can groups be told apart in grayscale?</span></span></label><label><input type="checkbox" id="c5"><span><b>5. Strong contrast</b><span>Text at least 4.5:1, bars and lines 3:1?</span></span></label><label><input type="checkbox" id="c6"><span><b>6. Readable anywhere</b><span>Clear at 200% zoom, on a phone and on a projector?</span></span></label></div><div class="ckc"><h3>C. Works without seeing</h3><label><input type="checkbox" id="c7"><span><b>7. Alt text</b><span>One or two sentences: chart type and main point?</span></span></label><label><input type="checkbox" id="c8"><span><b>8. Data or description</b><span>A table or fuller description for complex charts?</span></span></label><label><input type="checkbox" id="c9"><span><b>9. Screen-reader ready</b><span>Real text and tables, not pictures of them?</span></span></label></div><div class="ckc"><h3>D. Works without a mouse</h3><label><input type="checkbox" id="c10"><span><b>10. Keyboard works</b><span>Can every feature be used without a mouse?</span></span></label><label><input type="checkbox" id="c11"><span><b>11. No hover-only info</b><span>Can tooltip values be reached another way?</span></span></label><label><input type="checkbox" id="c12"><span><b>12. Checked in final form</b><span>Tested in the real web page, PDF or slides?</span></span></label></div></div>
+ <details class="more"><summary>How to check and fix each one</summary><div class="scroll"><table class="howto"><thead><tr><th scope="col">Check</th><th scope="col">How to check</th><th scope="col">How to fix</th></tr></thead><tbody><tr><th scope="row">1. Title says the point</th><td>Read only the title. Could someone guess the finding?</td><td>Swap &#x27;Figure 1&#x27; or &#x27;Yield by year&#x27; for a sentence such as &#x27;Rotation raises corn yield by 62%&#x27;.</td></tr><tr><th scope="row">2. Everything is labeled</th><td>Look for codes (trt, CC, dy/dx), missing units and a missing source.</td><td>Use words, add units to axis titles, put a source line at the bottom.</td></tr><tr><th scope="row">3. Point is also in the text</th><td>Cover the chart. Does the surrounding text still give the takeaway?</td><td>Add one or two sentences before or after the chart.</td></tr><tr><th scope="row">4. Not color alone</th><td>Print it in grayscale, or use a color-blindness simulator.</td><td>Label lines and bars directly; add patterns, marker shapes or dashed lines.</td></tr><tr><th scope="row">5. Strong contrast</th><td>Use the WebAIM contrast checker with its eyedropper.</td><td>Darken pale colors; drop light gray text; outline light fills with a dark edge.</td></tr><tr><th scope="row">6. Readable anywhere</th><td>Zoom the page to 200% and view it on a phone.</td><td>Keep text at 12 px (9 pt) or larger; use fewer, larger labels; export at high resolution or as SVG.</td></tr><tr><th scope="row">7. Alt text</th><td>Check the image&#x27;s alt text field, or listen with a screen reader.</td><td>Write 1–2 sentences: chart type, what it measures, the key numbers or trend.</td></tr><tr><th scope="row">8. Data or description</th><td>Ask: could someone answer a detailed question about this chart without seeing it?</td><td>Add the data as a real table, a downloadable CSV, or a collapsible description.</td></tr><tr><th scope="row">9. Screen-reader ready</th><td>Try it with NVDA (Windows) or VoiceOver (Mac).</td><td>Use real HTML or Word tables with header rows; tag PDFs; never paste tables as images.</td></tr><tr><th scope="row">10. Keyboard works</th><td>Put the mouse away. Use Tab, Enter and the arrow keys.</td><td>Choose tools with keyboard support, or provide the same information in a table.</td></tr><tr><th scope="row">11. No hover-only info</th><td>Try to read a tooltip value using only the keyboard or a touch screen.</td><td>Show key values on the chart, or include the data table.</td></tr><tr><th scope="row">12. Checked in final form</th><td>Run the format&#x27;s own checker (Word, PowerPoint, Acrobat, Canvas).</td><td>Fix what the checker finds and re-check after exporting.</td></tr></tbody></table></div></details>
+ <p class="next"><a class="nextbtn" href="#tools">Next: Free tools →</a></p>
+</div></section>
+
+<section class="band view" id="tools" aria-labelledby="tl-h"><div class="wrap">
+ <h2 id="tl-h">Free tools: what are you looking for?</h2>
+ <p>None of these need an account. Most run in the browser with nothing to install.</p>
+ <div class="tgrid">
+  <div class="tcard"><h3>Checking color contrast?</h3><p class="prob">Is my text or line dark enough to read against its background?</p>
+   <ul><li><a href="https://webaim.org/resources/contrastchecker/">WebAIM Contrast Checker</a>: enter two colors, get pass or fail for text (4.5:1) and graphics (3:1). In Chrome and Edge its color picker has an eyedropper that samples any pixel on screen.</li>
+   <li><a href="https://webaim.org/resources/contrastchecker/bookmarklet">WebAIM bookmarklet</a>: the same checker on any page you're viewing. WebAIM notes the eyedropper isn't available in Firefox for Windows.</li></ul>
+   <details><summary>How to use the eyedropper</summary><ol><li>Open the checker and click the colored square next to “Foreground”.</li><li>In Chrome or Edge, click the eyedropper, then click the text or line you want to test.</li><li>Repeat for “Background” and read the result.</li></ol><p>In Firefox or Safari, get the color code another way (for example macOS's Digital Color Meter) and type it in.</p></details></div>
+  <div class="tcard"><h3>Checking for color blindness?</h3><p class="prob">Will readers with color vision deficiency see my groups as different?</p>
+   <ul><li><a href="https://developer.chrome.com/docs/devtools/rendering/apply-effects">Chrome DevTools, “Emulate vision deficiencies”</a>: built into Chrome. Shows any web page as people with several types of color blindness or blurred vision see it.</li>
+   <li><a href="https://www.color-blindness.com/coblis-color-blindness-simulator/">Coblis</a>: upload a chart image and see it through each type of color blindness.</li></ul></div>
+  <div class="tcard"><h3>Choosing colors?</h3><p class="prob">Which colors stay distinct for everyone?</p>
+   <ul><li><a href="https://colorbrewer2.org/">ColorBrewer</a>: ready-made palettes with a “colorblind safe” filter. Built into R (RColorBrewer) and many Python libraries.</li>
+   <li><a href="https://color.adobe.com/create/color-accessibility">Adobe Color accessibility tools</a>: enter your colors and it flags pairs that color-blind readers may confuse.</li></ul></div>
+  <div class="tcard"><h3>Making charts without code?</h3><p class="prob">I don't use R or Python. Can I still make an accessible chart?</p>
+   <ul><li><a href="https://www.datawrapper.de/">Datawrapper</a>: point-and-click charts with alt text fields, color-blindness checks and a built-in data table.</li></ul>
+   <p class="caution"><b>Before uploading:</b> your data goes to Datawrapper's servers (user data on Amazon Web Services in Frankfurt, published charts in Virginia, per its <a href="https://www.datawrapper.de/privacy">privacy policy</a>), and published charts can be embedded anywhere. Don't upload identifiable, confidential or IRB-protected data unless your unit has approved the tool for it. When unsure, ask your campus IT or privacy office.</p></div>
+  <div class="tcard"><h3>Reaching screen reader users?</h3><p class="prob">How can blind readers explore my chart, not just read a summary?</p>
+   <ul><li><a href="https://github.com/xability/maidr">maidr</a> (R and Python): turns a ggplot or matplotlib chart into one readers can explore with the keyboard, as text, sound or braille. Developed at the Illinois School of Information Sciences.</li></ul></div>
+  <div class="tcard"><h3>Reviewing the whole chart or file?</h3><p class="prob">Did I miss anything before I share?</p>
+   <ul><li><a href="https://chartability.fizz.studio/">Chartability</a>: 50 tests for chart accessibility, the source of the checklist above.</li>
+   <li>Microsoft Word and PowerPoint: Review → Check Accessibility flags images without alt text and other problems.</li>
+   <li>Adobe Acrobat: the Accessibility tool checks a PDF's tags, alt text and reading order.</li></ul></div>
+ </div>
+ <p class="next"><a class="nextbtn" href="#about">Next: Data and code →</a></p>
+</div></section>
+
+<section class="band view" id="about" aria-labelledby="ab-h"><div class="wrap two">
+ <div>
+  <h2 id="ab-h">Data and credits</h2>
+  <ul>
+   <li>Data: <a href="https://github.com/SandiCal/morrowplots">morrowplots R package</a> by Sandi Caldrone, Heidi Imker and Josh Henry (MIT license). Original dataset: <a href="https://doi.org/10.13012/B2IDB-7865141_V2">Morrow Plots Treatment and Yield Data</a>, Illinois Data Bank (2024).</li>
+   <li>“Fertilized” means plots that received the experiment's soil treatment (manure, lime and fertilizer). Subplots harvested together are averaged. The two model charts are teaching examples.</li>
+   <li>Checklist based on <a href="https://chartability.fizz.studio/">Chartability</a> by Frank Elavsky, Cynthia Bennett and Dominik Moritz.</li>
+   <li><a href="https://github.com/xability/maidr">maidr</a> is developed at the University of Illinois School of Information Sciences.</li>
+  </ul>
+ </div>
+ <div>
+  <h2>Make these charts yourself</h2>
+  <p style="font-size:16px">A Python script (matplotlib) draws a before and after version of every chart; an R/ggplot2 version of the “after” charts is also here. The R script has not been run yet, so check its output.</p>
+  <div class="ctl"><button class="btn" type="button" data-file="code/morrow_makeover.py.txt">Show Python script</button><button class="btn" type="button" data-file="code/morrow_makeover.R.txt">Show R script</button><button class="btn" type="button" id="copycode" hidden>Copy code</button><span id="codestat" class="count" aria-live="polite"></span></div>
+  <pre id="codebox" hidden tabindex="0" aria-label="Script source code"><code></code></pre>
+ </div>
+</div></section>
+</main>
+</div>
+
+<script>
+{
+const D = {"bar":[{"k":"Continuous corn","code":"plot 3","v":120.0},{"k":"2-year rotation","code":"plot 4","v":176.0},{"k":"3-year rotation","code":"plot 5","v":194.0}],"grouped":[{"k":"Continuous corn","code":"plot 3","a":48.0,"b":120.0},{"k":"2-year rotation","code":"plot 4","a":92.0,"b":176.0},{"k":"3-year rotation","code":"plot 5","a":123.0,"b":194.0}],"stacked":{"groups":["Corn","Oats","Hay or alfalfa","Soybean"],"codes":["A","C","CC","H","O","S"],"rows":[{"era":"1888\u20131903","phase":1,"share":[67,23,9,0],"count":[0,104,128,32,80,0]},{"era":"1904\u20131954","phase":2,"share":[61,28,11,0],"count":[0,336,408,136,344,0]},{"era":"1955\u20131967","phase":3,"share":[64,26,10,0],"count":[32,96,104,0,80,0]},{"era":"1968\u20131997","phase":4,"share":[61,11,11,17],"count":[0,200,240,80,80,120]},{"era":"1998\u20132021","phase":5,"share":[64,11,11,15],"count":[24,160,175,32,56,80]}]},"line":{"yearly":{"Continuous corn":[[1904,17.1],[1905,31.4],[1906,35.8],[1907,48.6],[1908,28.0],[1909,31.6],[1910,54.6],[1911,31.5],[1912,64.2],[1913,32.0],[1914,39.4],[1915,66.0],[1916,10.8],[1917,67.0],[1918,32.6],[1919,43.4],[1920,54.4],[1921,42.2],[1922,38.9],[1923,31.4],[1924,38.0],[1925,45.4],[1926,35.4],[1927,41.0],[1928,32.4],[1929,36.0],[1930,31.1],[1931,49.2],[1932,54.0],[1933,27.9],[1934,51.0],[1935,62.9],[1936,16.6],[1937,60.8],[1938,62.3],[1939,50.3],[1940,43.6],[1941,63.1],[1942,60.8],[1943,59.9],[1944,62.2],[1945,70.8],[1946,84.7],[1947,37.9],[1948,74.7],[1949,63.8],[1950,50.8],[1951,65.3],[1952,52.5],[1953,53.2],[1954,72.0],[1955,84.8],[1956,106.6],[1957,94.2],[1958,98.4],[1959,76.9],[1960,90.9],[1961,89.3],[1962,98.1],[1963,102.3],[1964,94.3],[1965,128.8],[1966,113.1],[1967,122.8],[1968,95.8],[1969,128.5],[1970,107.9],[1971,120.9],[1972,128.7],[1973,115.4],[1974,89.9],[1975,119.2],[1976,101.9],[1977,102.9],[1978,140.8],[1979,95.7],[1980,55.7],[1981,130.4],[1982,125.0],[1983,94.6],[1984,118.9],[1985,152.3],[1986,149.0],[1987,146.9],[1988,78.8],[1989,139.4],[1990,137.4],[1991,95.3],[1992,151.8],[1993,98.6],[1994,125.0],[1995,79.1],[1996,144.3],[1997,125.2],[1998,111.4],[1999,133.9],[2000,140.2],[2001,121.5],[2002,118.8],[2003,147.8],[2004,133.0],[2005,123.3],[2006,119.7],[2007,121.6],[2008,84.7],[2009,130.3],[2011,55.6],[2012,39.5],[2013,116.3],[2015,145.4],[2016,149.3],[2017,139.1],[2018,134.8],[2019,41.8],[2020,127.2],[2021,205.6]],"2-year rotation":[[1905,44.9],[1907,87.6],[1909,64.8],[1911,46.3],[1913,25.0],[1915,81.2],[1917,81.4],[1919,66.2],[1921,68.4],[1923,46.4],[1925,39.5],[1927,75.8],[1929,65.2],[1931,57.8],[1933,27.4],[1935,54.1],[1937,76.4],[1939,84.7],[1941,70.4],[1943,83.9],[1945,107.8],[1947,75.8],[1949,107.4],[1951,119.9],[1953,93.7],[1955,100.2],[1957,123.5],[1959,88.2],[1961,116.0],[1963,128.2],[1965,153.5],[1967,135.7],[1969,138.9],[1971,136.3],[1973,144.3],[1975,153.4],[1977,133.0],[1979,124.6],[1981,148.8],[1983,113.3],[1985,168.7],[1987,165.0],[1989,159.3],[1991,121.2],[1993,156.6],[1995,104.3],[1997,161.4],[1999,180.6],[2001,160.7],[2003,186.6],[2005,153.8],[2007,181.9],[2009,207.3],[2011,116.8],[2013,163.5],[2015,176.7],[2017,177.3],[2019,125.1],[2021,281.0]],"3-year rotation":[[1904,72.7],[1907,93.6],[1910,83.3],[1913,47.8],[1916,40.6],[1919,70.8],[1922,70.2],[1925,58.6],[1928,72.4],[1931,59.1],[1934,45.2],[1937,87.1],[1940,62.9],[1943,100.5],[1946,121.3],[1949,103.9],[1952,109.0],[1955,100.7],[1958,137.6],[1961,124.9],[1964,134.6],[1967,142.6],[1970,132.5],[1973,156.1],[1976,160.2],[1979,146.1],[1982,177.1],[1985,174.0],[1988,102.2],[1991,132.7],[1994,165.8],[1997,176.6],[2000,195.9],[2003,245.4],[2006,137.2],[2009,227.1],[2012,45.3],[2015,180.5],[2018,234.5],[2021,289.0]]},"decade":{"Continuous corn":[[1905,32.0],[1915,44.0],[1925,40.0],[1935,47.0],[1945,62.0],[1955,75.0],[1965,106.0],[1975,112.0],[1985,119.0],[1995,120.0],[2005,124.0],[2015,115.0]],"2-year rotation":[[1905,66.0],[1915,60.0],[1925,59.0],[1935,60.0],[1945,89.0],[1955,105.0],[1965,134.0],[1975,138.0],[1985,151.0],[1995,145.0],[2005,178.0],[2015,173.0]],"3-year rotation":[[1905,83.0],[1915,61.0],[1925,67.0],[1935,64.0],[1945,97.0],[1955,116.0],[1965,134.0],[1975,149.0],[1985,151.0],[1995,158.0],[2005,201.0],[2015,187.0]]}},"pie":{"raw":[{"k":"CC","v":175},{"k":"C","v":160},{"k":"S","v":80},{"k":"O","v":56},{"k":"H","v":32},{"k":"A","v":24}],"good":[{"k":"Corn","v":64},{"k":"Soybean","v":15},{"k":"Oats","v":11},{"k":"Hay or alfalfa","v":11}]},"box":[{"k":"Continuous corn","code":"3","vals":[39.5,41.8,55.6,84.7,111.4,116.3,118.8,119.7,121.5,121.6,123.3,127.2,130.3,133.0,133.9,134.8,139.1,140.2,145.4,147.8,149.3,205.6]},{"k":"2-year rotation","code":"4","vals":[116.8,125.1,153.8,160.7,163.5,176.7,177.3,180.6,181.9,186.6,207.3,281.0]},{"k":"3-year rotation","code":"5","vals":[45.3,137.2,180.5,195.9,227.1,234.5,245.4,289.0]}],"scatter":[{"s":1,"x":13.7,"y":123.5,"yr":1957},{"s":0,"x":13.9,"y":94.2,"yr":1957},{"s":2,"x":14.1,"y":137.6,"yr":1958},{"s":0,"x":14.1,"y":98.4,"yr":1958},{"s":1,"x":14.8,"y":88.2,"yr":1959},{"s":0,"x":14.0,"y":76.9,"yr":1959},{"s":0,"x":14.4,"y":90.9,"yr":1960},{"s":1,"x":14.4,"y":116.0,"yr":1961},{"s":2,"x":14.4,"y":124.9,"yr":1961},{"s":0,"x":14.4,"y":89.3,"yr":1961},{"s":0,"x":14.4,"y":98.1,"yr":1962},{"s":1,"x":14.4,"y":128.2,"yr":1963},{"s":0,"x":14.4,"y":102.3,"yr":1963},{"s":2,"x":14.4,"y":134.6,"yr":1964},{"s":0,"x":14.4,"y":94.3,"yr":1964},{"s":1,"x":14.4,"y":153.5,"yr":1965},{"s":0,"x":14.4,"y":128.8,"yr":1965},{"s":0,"x":14.4,"y":113.1,"yr":1966},{"s":1,"x":14.4,"y":135.7,"yr":1967},{"s":2,"x":14.4,"y":142.6,"yr":1967},{"s":0,"x":14.4,"y":122.8,"yr":1967},{"s":0,"x":20.0,"y":95.8,"yr":1968},{"s":1,"x":20.0,"y":138.9,"yr":1969},{"s":0,"x":20.0,"y":128.5,"yr":1969},{"s":2,"x":20.0,"y":132.5,"yr":1970},{"s":0,"x":20.0,"y":107.9,"yr":1970},{"s":1,"x":20.0,"y":136.3,"yr":1971},{"s":0,"x":20.0,"y":120.9,"yr":1971},{"s":0,"x":20.0,"y":128.7,"yr":1972},{"s":1,"x":20.0,"y":144.3,"yr":1973},{"s":2,"x":20.0,"y":156.1,"yr":1973},{"s":0,"x":20.0,"y":115.4,"yr":1973},{"s":0,"x":20.0,"y":89.9,"yr":1974},{"s":1,"x":20.0,"y":153.4,"yr":1975},{"s":0,"x":20.0,"y":119.2,"yr":1975},{"s":2,"x":20.0,"y":160.2,"yr":1976},{"s":0,"x":20.0,"y":101.9,"yr":1976},{"s":1,"x":20.0,"y":133.0,"yr":1977},{"s":0,"x":20.0,"y":102.9,"yr":1977},{"s":0,"x":20.0,"y":140.8,"yr":1978},{"s":1,"x":20.0,"y":124.6,"yr":1979},{"s":2,"x":20.0,"y":146.1,"yr":1979},{"s":0,"x":20.0,"y":95.7,"yr":1979},{"s":0,"x":20.0,"y":55.7,"yr":1980},{"s":1,"x":20.0,"y":148.8,"yr":1981},{"s":0,"x":20.0,"y":130.4,"yr":1981},{"s":2,"x":20.0,"y":177.1,"yr":1982},{"s":0,"x":20.0,"y":125.0,"yr":1982},{"s":1,"x":20.0,"y":113.3,"yr":1983},{"s":0,"x":20.0,"y":94.6,"yr":1983},{"s":0,"x":20.0,"y":118.9,"yr":1984},{"s":1,"x":20.0,"y":168.7,"yr":1985},{"s":2,"x":20.0,"y":174.0,"yr":1985},{"s":0,"x":20.0,"y":152.3,"yr":1985},{"s":0,"x":20.0,"y":149.0,"yr":1986},{"s":1,"x":20.0,"y":165.0,"yr":1987},{"s":0,"x":20.0,"y":146.9,"yr":1987},{"s":2,"x":20.0,"y":102.2,"yr":1988},{"s":0,"x":20.0,"y":78.8,"yr":1988},{"s":1,"x":20.0,"y":159.3,"yr":1989},{"s":0,"x":20.0,"y":139.4,"yr":1989},{"s":0,"x":20.0,"y":137.4,"yr":1990},{"s":1,"x":20.0,"y":121.2,"yr":1991},{"s":2,"x":20.0,"y":132.7,"yr":1991},{"s":0,"x":20.0,"y":95.3,"yr":1991},{"s":0,"x":20.0,"y":151.8,"yr":1992},{"s":1,"x":20.0,"y":156.6,"yr":1993},{"s":0,"x":20.0,"y":98.6,"yr":1993},{"s":2,"x":20.0,"y":165.8,"yr":1994},{"s":0,"x":20.0,"y":125.0,"yr":1994},{"s":1,"x":20.0,"y":104.3,"yr":1995},{"s":0,"x":20.0,"y":79.1,"yr":1995},{"s":0,"x":20.0,"y":144.3,"yr":1996},{"s":1,"x":20.0,"y":161.4,"yr":1997},{"s":2,"x":20.0,"y":176.6,"yr":1997},{"s":0,"x":20.0,"y":125.2,"yr":1997},{"s":0,"x":24.0,"y":111.4,"yr":1998},{"s":1,"x":24.0,"y":180.6,"yr":1999},{"s":0,"x":24.0,"y":133.9,"yr":1999},{"s":2,"x":24.0,"y":195.9,"yr":2000},{"s":0,"x":24.0,"y":140.2,"yr":2000},{"s":1,"x":24.0,"y":160.7,"yr":2001},{"s":0,"x":24.0,"y":121.5,"yr":2001},{"s":0,"x":24.0,"y":118.8,"yr":2002},{"s":1,"x":24.0,"y":186.6,"yr":2003},{"s":2,"x":24.0,"y":245.4,"yr":2003},{"s":0,"x":24.0,"y":147.8,"yr":2003},{"s":0,"x":24.0,"y":133.0,"yr":2004},{"s":1,"x":24.0,"y":153.8,"yr":2005},{"s":0,"x":24.0,"y":123.3,"yr":2005},{"s":2,"x":24.0,"y":137.2,"yr":2006},{"s":0,"x":24.0,"y":119.7,"yr":2006},{"s":1,"x":24.0,"y":181.9,"yr":2007},{"s":0,"x":24.0,"y":121.6,"yr":2007},{"s":0,"x":24.0,"y":84.7,"yr":2008},{"s":1,"x":32.0,"y":163.5,"yr":2013},{"s":0,"x":32.0,"y":116.3,"yr":2013},{"s":1,"x":32.0,"y":176.7,"yr":2015},{"s":2,"x":32.0,"y":180.5,"yr":2015},{"s":0,"x":32.0,"y":145.4,"yr":2015},{"s":0,"x":32.0,"y":149.3,"yr":2016},{"s":1,"x":32.0,"y":177.3,"yr":2017},{"s":0,"x":32.0,"y":139.1,"yr":2017},{"s":2,"x":32.0,"y":234.5,"yr":2018},{"s":0,"x":32.0,"y":134.8,"yr":2018},{"s":1,"x":32.0,"y":125.1,"yr":2019},{"s":0,"x":32.0,"y":41.8,"yr":2019},{"s":0,"x":34.4,"y":127.2,"yr":2020},{"s":1,"x":33.8,"y":281.0,"yr":2021},{"s":2,"x":33.5,"y":289.0,"yr":2021},{"s":0,"x":30.9,"y":205.6,"yr":2021}],"coef":{"n":194,"rows":[{"raw":"C(system, Treatment('Continuous corn'))[T.2-year rotation]","k":"2-year rotation (vs. continuous corn)","e":37.8,"lo":29.0,"hi":46.5},{"raw":"C(system, Treatment('Continuous corn'))[T.3-year rotation]","k":"3-year rotation (vs. continuous corn)","e":56.9,"lo":42.0,"hi":71.7},{"raw":"C(fert, Treatment('Not fertilized'))[T.Fertilized]","k":"Fertilized (vs. not fertilized)","e":69.0,"lo":60.5,"hi":77.4},{"raw":"decade","k":"Each additional decade","e":4.4,"lo":1.1,"hi":7.6}]},"me":[[1955,55.5,44.5,66.4],[1956,55.8,45.3,66.4],[1957,56.2,46.0,66.4],[1958,56.6,46.8,66.3],[1959,56.9,47.5,66.3],[1960,57.3,48.2,66.3],[1961,57.6,49.0,66.3],[1962,58.0,49.7,66.3],[1963,58.4,50.4,66.3],[1964,58.7,51.1,66.3],[1965,59.1,51.8,66.4],[1966,59.4,52.5,66.4],[1967,59.8,53.1,66.5],[1968,60.2,53.8,66.6],[1969,60.5,54.4,66.7],[1970,60.9,55.0,66.8],[1971,61.2,55.6,66.9],[1972,61.6,56.1,67.1],[1973,62.0,56.6,67.3],[1974,62.3,57.1,67.5],[1975,62.7,57.6,67.8],[1976,63.0,58.0,68.1],[1977,63.4,58.3,68.5],[1978,63.8,58.7,68.9],[1979,64.1,59.0,69.3],[1980,64.5,59.2,69.7],[1981,64.8,59.5,70.2],[1982,65.2,59.7,70.8],[1983,65.6,59.8,71.3],[1984,65.9,60.0,71.9],[1985,66.3,60.1,72.5],[1986,66.7,60.2,73.1],[1987,67.0,60.2,73.8],[1988,67.4,60.3,74.5],[1989,67.7,60.3,75.1],[1990,68.1,60.4,75.8],[1991,68.5,60.4,76.5],[1992,68.8,60.4,77.2],[1993,69.2,60.4,78.0],[1994,69.5,60.4,78.7],[1995,69.9,60.4,79.4],[1996,70.3,60.4,80.2],[1997,70.6,60.3,80.9],[1998,71.0,60.3,81.6],[1999,71.3,60.3,82.4],[2000,71.7,60.2,83.2],[2001,72.1,60.2,83.9],[2002,72.4,60.2,84.7],[2003,72.8,60.1,85.4],[2004,73.1,60.1,86.2],[2005,73.5,60.0,87.0],[2006,73.9,60.0,87.8],[2007,74.2,59.9,88.5],[2008,74.6,59.9,89.3],[2009,74.9,59.8,90.1],[2010,75.3,59.7,90.9],[2011,75.7,59.7,91.6],[2012,76.0,59.6,92.4],[2013,76.4,59.6,93.2],[2014,76.7,59.5,94.0],[2015,77.1,59.4,94.8],[2016,77.5,59.4,95.6],[2017,77.8,59.3,96.4],[2018,78.2,59.2,97.1],[2019,78.5,59.2,97.9],[2020,78.9,59.1,98.7],[2021,79.3,59.0,99.5]]};
+const FIXES = ["title","words","text","color","labels","clean","access"];
+const BASE = {
+ title:["Make the title say the point","A title like “Figure 1” tells readers nothing. State the finding, so everyone, including screen reader users, gets it first."],
+ words:["Use plain words and units","Codes from your spreadsheet (trt, yield_bush, plot 3) mean nothing to readers. Write words and add units."],
+ text:["Make text large and dark","Pale, tiny text fails readers with low vision and washes out on projectors. Aim for at least 12 px and 4.5:1 contrast."],
+ color:["Don't rely on color alone","Add patterns, shapes or line styles, and use colors that stay distinct for color-blind readers. Color becomes a bonus."],
+ labels:["Label the data directly","Put names and values on the chart, so readers don't have to match colors to a legend."],
+ access:["Add alt text and a data table","Screen readers can't see the picture. Alt text gives the point; a table gives every number."]
+};
+const CLEAN = {
+ bar:["Remove extra ink","Heavy gridlines and a box around the chart compete with the data. Light lines, or none once values are labeled."],
+ grouped:["Separate the bars","A small gap and an outline keep each bar's edge visible, even in grayscale."],
+ stacked:["Compare shares, not counts","Eras differ in length, so raw counts mislead. Percentages make eras comparable."],
+ line:["Average out the noise","Yearly values jump around, and rotation plots grow corn only every 2nd or 3rd year, so three thin lines tangle. Decade averages show the trend clearly."],
+ pie:["Fewer slices, no 3-D effects","Merge duplicate categories, drop exploded slices and shadows, and start at 12 o'clock, largest first."],
+ box:["Show the data points","A box hides how many values it summarizes. Draw every year as a dot and show n."],
+ scatter:["Let overlapping points show","Tiny filled dots pile up. Larger hollow markers show where points overlap."],
+ coef:["Add a zero line and sort","Readers need to see where “no effect” is. Sort rows by size so the pattern is easy to scan."],
+ me:["Mark zero and the band edges","A labeled zero line shows whether the effect could be nothing. Dashed edges keep the confidence band visible without color."]
+};
+const KEY={bar:["title","labels"],grouped:["color","labels"],stacked:["color","clean"],line:["color","labels"],pie:["clean","labels"],box:["clean","words"],scatter:["access","color"],coef:["words","clean"],me:["clean","words"]};
+const OVR={
+ bar:{color:"Use one strong color. The bars already have names, so extra colors add nothing, and red next to green fails color-blind readers.",labels:"Write each value on its bar and the name under it. Then the legend, axis and gridlines can go."},
+ grouped:{color:"Solid vs. striped fills keep the two groups apart without relying on color.",labels:"Values on every bar; legend on top, in the same order as the bars."},
+ stacked:{color:"Give each crop its own pattern as well as its own color, so segments stay distinct in any light.",labels:"Write each share inside its segment."},
+ line:{color:"Give each line its own style (solid, dashed, dotted) and marker shape.",labels:"Name each line at its end, with its last value. No legend to decode."},
+ pie:{color:"Patterns and outlines separate the slices without color.",labels:"Put the name and percent beside each slice instead of in a legend."},
+ box:{color:"Color added nothing here: use one light fill and a thick, dark median line.",labels:"Write the median next to each box."},
+ scatter:{color:"Use three marker shapes (circle, triangle, square) so groups differ without color.",labels:"There are too many points to label. Point out the extremes instead, and share the data.",access:"Alt text can't list 111 points. Give the data table, or an explorable version made with maidr."},
+ coef:{color:"One dark, thick color for points and intervals, with strong contrast.",labels:"Print each estimate and its interval next to its row.",words:"Replace software names like C(fert)[T.Fertilized] with plain words, and name the comparison group."},
+ me:{color:"A dark line and a band with dashed edges, visible without color.",labels:"Write key values on the line.",words:"“dy/dx” means nothing to most readers. Say what the effect is: extra bushels per acre from fertilizer."}};
+const TYPES = [
+ ["bar","Bar"],["grouped","Grouped bar"],["stacked","Stacked bar"],["line","Line"],["pie","Pie"],["box","Box plot"],["scatter","Scatter"],["coef","Coefficient plot"],["me","Marginal effect"]];
+const T = {
+ bar:{bad:"Figure 1",good:"A 3-year rotation yields 62% more corn than continuous corn",sub:"Average corn yield on fertilized plots, 1998–2021 (bushels per acre)",
+  alt:"Bar chart of average corn yield on fertilized Morrow Plots, 1998–2021. Continuous corn: 120 bushels per acre. 2-year rotation: 176. 3-year rotation: 194. The 3-year rotation yields 62% more than continuous corn."},
+ grouped:{bad:"Yield",good:"Fertilizer adds at least 71 bushels per acre in every crop system",sub:"Average corn yield, 1998–2021 (bushels per acre)",
+  alt:"Grouped bar chart of average corn yield, 1998–2021, with and without fertilizer. Continuous corn: 48 not fertilized, 120 fertilized. 2-year rotation: 92 and 176. 3-year rotation: 123 and 194 bushels per acre. Fertilizer adds 71 to 84 bushels per acre in every system."},
+ stacked:{bad:"Crops by phase",good:"Corn holds about two-thirds of plot-years; soybeans replaced oats",sub:"Share of plot-years planted to each crop, by era",
+  alt:"100% stacked bar chart of the share of plot-years planted to each crop in five eras from 1888 to 2021. Corn stays near two-thirds in every era (61 to 67%). Oats held 23 to 28% until 1967, then fell to 11% when soybeans (15 to 17%) joined the rotation. Hay or alfalfa stays at 9 to 11%."},
+ line:{bad:"Yield over time",good:"Corn yields roughly tripled since the 1930s; rotation kept its lead",sub:"Average corn yield on fertilized plots, by decade",
+  alt:"Line chart of average corn yield on fertilized plots by decade, 1900s to 2010s, for three crop systems. All stayed between about 30 and 85 bushels per acre until the 1930s, then rose steeply. In the 2010s the 3-year rotation averaged 187, the 2-year rotation 173 and continuous corn 115 bushels per acre. Continuous corn was lowest in every decade."},
+ pie:{bad:"crops",good:"Corn filled nearly two-thirds of plot-years, 1998–2021",sub:"Share of plot-years by crop. Use a pie only for 2–4 parts of one whole.",
+  alt:"Pie chart of what was planted on the Morrow Plots, 1998–2021, by share of plot-years: corn 64%, soybean 15%, oats 11%, hay or alfalfa 11%."},
+ box:{bad:"Figure 6",good:"Rotation lifts the whole range of yields, not just the average",sub:"Corn yield on fertilized plots, 1998–2021. Each dot is one year.",
+  alt:"Box plot of yearly corn yield on fertilized plots, 1998–2021, by crop system. Medians: continuous corn 125 bushels per acre (22 years), 2-year rotation 177 (12 years), 3-year rotation 212 (8 years). Continuous corn and the 3-year rotation each had bad years near 40 to 45 bushels."},
+ scatter:{bad:"pop vs yield",good:"Plots planted more densely tended to yield more",sub:"Fertilized corn plots, 1957–2021. Each mark is one plot-year.",
+  alt:"Scatter plot of 111 fertilized corn plot-years, 1957–2021: plants per acre (about 14,000 to 34,000) against yield. Yield tends to rise with planting density (correlation 0.44), and rotation plots (triangles and squares) mostly sit above continuous corn (circles). Density also rose over time, so this is an association, not a cause."},
+ coef:{bad:"Model 1",good:"Fertilizer and rotation each add tens of bushels per acre",sub:"Linear regression of corn yield, plot-years 1968–2021 (n = 194), 95% confidence intervals",
+  alt:"Coefficient plot from a linear regression of corn yield, 1968–2021 (194 plot-years). Compared with continuous corn, a 2-year rotation adds 38 bushels per acre (95% confidence interval 29 to 47) and a 3-year rotation adds 57 (42 to 72). Fertilizer adds 69 (61 to 77). Each additional decade adds 4 (1 to 8). All intervals are above zero."},
+ me:{bad:"ME",good:"Fertilizer's payoff appears to have grown over time",sub:"Estimated extra yield from fertilizer, by year, with 95% confidence band",
+  alt:"Marginal effect plot: estimated extra corn yield from fertilizer by year, 1955–2021, with a 95% confidence band. The effect rises from about 57 bushels per acre in 1960 (interval 48 to 66) to about 79 in 2020 (interval 59 to 99). The band stays well above zero throughout."}
+};
+const BLUE="#1757ac",ORANGE="#c2570c",GREEN="#007a5e",LB="#cfe0f6",INK="#191919";
+const BADRG=["#f53d3d","#08a036","#9f5d28","#5ac8fa","#ff9500","#c7c7c7"],BADBY=["#059bff","#34b28c","#47d025","#f53d3d","#ff9500","#c7c7c7"];
+const BAD=new Proxy([],{get:(t,i)=>(sim==="trit"?BADBY:BADRG)[i]});
+const SYS=["Continuous corn","2-year rotation","3-year rotation"],CODE=["plot 3","plot 4","plot 5"];
+let type="bar",on=new Set(),last=null,sim="none";
+const svg=document.getElementById("svg");
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const f=k=>on.has(k);
+const lin=(a,b,c,d)=>v=>c+(v-a)/(b-a)*(d-c);
+const nice=(m)=>{const s=[10,20,25,50,100];const raw=m/5;let st=s.find(x=>x>=raw)||100;return st};
+// style from current fixes
+const st=()=>({ink:f("text")?INK:"#bdbdbd",ink2:f("text")?"#555":"#c8c8c8",fs:f("text")?13:9,lfs:f("text")?14:9,grid:f("clean")?"#ececec":"#dddddd",gw:f("clean")?1:1.2});
+const DEFS=`<defs>
+<pattern id="pS" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#fff"/><line x1="0" y1="0" x2="0" y2="8" stroke="${BLUE}" stroke-width="2.6"/></pattern>
+<pattern id="pD" width="7" height="7" patternUnits="userSpaceOnUse"><rect width="7" height="7" fill="#fff"/><circle cx="3.5" cy="3.5" r="1.5" fill="${BLUE}"/></pattern>
+<pattern id="pB" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><rect width="9" height="9" fill="${LB}"/><line x1="0" y1="0" x2="0" y2="9" stroke="${BLUE}" stroke-width="1.6"/></pattern>
+<pattern id="pX" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#fff"/><path d="M0 0L8 8M8 0L0 8" stroke="${ORANGE}" stroke-width="1.3"/></pattern>
+</defs>`;
+const txt=(x,y,s,o={})=>`<text x="${x}" y="${y}" font-size="${o.fs||st().fs}" fill="${o.fill||st().ink2}" text-anchor="${o.a||"start"}" ${o.w?`font-weight="${o.w}"`:""} ${o.db?`dominant-baseline="${o.db}"`:""}>${esc(s)}</text>`;
+function yAxis(S,y,ticks,x0,x1,label,ink){let g="";for(const t of ticks){g+=`<line x1="${x0}" x2="${x1}" y1="${y(t)}" y2="${y(t)}" stroke="${S.grid}" stroke-width="${S.gw}"/>`+txt(x0-6,y(t),t,{a:"end",db:"middle"})}
+ if(label)g+=`<text transform="translate(${f("text")?14:10},${(y(ticks[0])+y(ticks[ticks.length-1]))/2}) rotate(-90)" font-size="${S.fs}" fill="${S.ink2}" text-anchor="middle">${esc(label)}</text>`;return g}
+const range=(a,b,s)=>{const r=[];for(let v=a;v<=b+1e-9;v+=s)r.push(+v.toFixed(6));return r};
+function legend(items,x,y,S,boxed){ // items: [label, swatchSvg(x,y)]
+ const h=S.lfs+8;let g="",wmax=0;items.forEach((it,i)=>{g+=it[1](x+8,y+8+i*h)+txt(x+30,y+8+i*h+S.lfs*.4,it[0],{fs:S.lfs,fill:S.ink,db:"middle"});wmax=Math.max(wmax,it[0].length*S.lfs*.55)});
+ if(boxed)g=`<rect x="${x}" y="${y-4}" width="${wmax+40}" height="${items.length*h+8}" fill="#fff" stroke="#e2e2e2"/>`+g;return g}
+function hLegend(items,x,y,S){let g="",cx=x;for(const it of items){g+=it[1](cx,y)+txt(cx+20,y+S.lfs*.4,it[0],{fs:S.lfs,fill:S.ink,db:"middle"});cx+=34+it[0].length*S.lfs*.6}return g}
+const sw=(fill,stroke)=>(x,y)=>`<rect x="${x}" y="${y-7}" width="16" height="14" fill="${fill}" stroke="${stroke||"none"}" stroke-width="1.5"/>`;
+
+const R={};
+R.bar=(W,H)=>{const S=st(),d=D.bar,lab=f("labels"),m={l:lab?10:(f("text")?62:44),r:10,t:lab?28:10,b:30},y=lin(0,220,H-m.b,m.t);
+ const bw=(W-m.l-m.r)/3;let g="";
+ if(!f("clean"))g+=`<rect x="${m.l}" y="${m.t}" width="${W-m.l-m.r}" height="${H-m.t-m.b}" fill="none" stroke="#dcdcdc"/>`;
+ if(!lab)g+=yAxis(S,y,range(0,200,f("clean")?50:25),m.l,W-m.r,f("words")?"Corn yield (bu/acre)":"yield_bush");
+ const fills=[ "url(#pS)","url(#pD)",BLUE].reverse();
+ d.forEach((r,i)=>{const w=bw*(f("clean")?.6:.84),x=m.l+bw*i+(bw-w)/2,fill=f("color")?(lab?BLUE:fills[i]):BAD[i];
+  g+=`<rect x="${x}" y="${y(r.v)}" width="${w}" height="${y(0)-y(r.v)}" fill="${fill}" stroke="${f("color")?BLUE:"none"}" stroke-width="1.5"/>`;
+  if(lab){g+=txt(x+w/2,y(r.v)-8,r.v,{a:"middle",fs:S.fs+3,fill:S.ink,w:700});g+=txt(x+w/2,H-m.b+18,f("words")?r.k:r.code,{a:"middle",fs:S.fs+1,fill:S.ink})}});
+ g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y(0)}" y2="${y(0)}" stroke="#b0b0b0"/>`;
+ if(!lab)g+=legend(d.map((r,i)=>[f("words")?r.k:r.code,sw(f("color")?fills[i]:BAD[i],f("color")?BLUE:null)]),m.l+10,m.t+8,S,true);
+ return g};
+R.grouped=(W,H)=>{const S=st(),d=D.grouped,lab=f("labels"),m={l:lab?10:(f("text")?62:44),r:10,t:34,b:30},y=lin(0,215,H-m.b,m.t),bw=(W-m.l-m.r)/3;let g="";
+ if(!f("clean"))g+=`<rect x="${m.l}" y="${m.t}" width="${W-m.l-m.r}" height="${H-m.t-m.b}" fill="none" stroke="#dcdcdc"/>`;
+ if(!lab)g+=yAxis(S,y,range(0,200,50),m.l,W-m.r,f("words")?"Corn yield (bu/acre)":"yield_bush");
+ const FA=f("color")?"url(#pS)":BAD[0],FB=f("color")?BLUE:BAD[1],gap=f("clean")?5:0,stroke=f("clean")||f("color")?`stroke="${f("color")?BLUE:"#fff"}" stroke-width="1.5"`:"";
+ d.forEach((r,i)=>{const w=bw*.36,cx=m.l+bw*i+bw/2;[[r.a,FA,cx-w-gap/2],[r.b,FB,cx+gap/2]].forEach(([v,fl,x])=>{g+=`<rect x="${x}" y="${y(v)}" width="${w}" height="${y(0)-y(v)}" fill="${fl}" ${stroke}/>`;if(lab)g+=txt(x+w/2,y(v)-7,v,{a:"middle",fs:S.fs+2,fill:S.ink,w:700})});
+  g+=txt(cx,H-m.b+18,f("words")?r.k:r.code,{a:"middle",fs:S.fs+1,fill:lab?S.ink:S.ink2})});
+ g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y(0)}" y2="${y(0)}" stroke="#b0b0b0"/>`;
+ const it=[[f("words")?"Not fertilized":"untrt",sw(FA,f("color")?BLUE:null)],[f("words")?"Fertilized":"trt",sw(FB)]];
+ g+=lab?hLegend(it,m.l+4,12,S):legend(it,m.l+10,m.t+8,S,true);return g};
+R.stacked=(W,H)=>{const S=st(),SD=D.stacked,words=f("words"),pct=f("clean"),lab=f("labels");
+ const cats=words?SD.groups:SD.codes;
+ const rows=SD.rows.map(r=>{let v=r.count.slice();
+  if(words){v=[0,0,0,0];SD.codes.forEach((c,j)=>{const gi={A:2,C:0,CC:0,H:2,O:1,S:3}[c];v[gi]+=r.count[j]})}
+  const tot=v.reduce((a,b)=>a+b,0);return{k:words?r.era:"phase "+r.phase,v:pct?v.map(x=>100*x/tot):v}});
+ const max=pct?100:Math.max(...rows.map(r=>r.v.reduce((a,b)=>a+b,0)));
+ const m={l:f("text")?(words?96:70):58,r:14,t:40,b:pct&&lab?10:28},x=lin(0,max,m.l,W-m.r),bh=(H-m.t-m.b)/rows.length;
+ const GF=[BLUE,"url(#pD)","url(#pB)",GREEN],CF=["url(#pB)",BLUE,"#5b8fd6","url(#pX)","url(#pD)",GREEN];
+ const fill=j=>f("color")?(words?GF[j]:CF[j]):BAD[j];let g="";
+ if(!(pct&&lab)){const step=pct?25:nice(max)*2;for(const t of range(0,max,step)){g+=`<line x1="${x(t)}" x2="${x(t)}" y1="${m.t}" y2="${H-m.b}" stroke="${S.grid}"/>`+txt(x(t),H-m.b+16,pct?t+"%":t,{a:"middle"})}}
+ rows.forEach((r,i)=>{let acc=0;const yy=m.t+i*bh+bh*.18,hh=bh*.64;r.v.forEach((v,j)=>{if(!v)return;const x0=x(acc),x1=x(acc+v);
+  g+=`<rect x="${x0}" y="${yy}" width="${Math.max(0,x1-x0)}" height="${hh}" fill="${fill(j)}" stroke="${f("color")?(fill(j)===BLUE||fill(j)===GREEN?"#fff":BLUE):"none"}" stroke-width="1.2"/>`;
+  if(lab&&x1-x0>34){const dark=f("color")&&(fill(j)===BLUE||fill(j)===GREEN);const lbl=pct?Math.round(v)+"%":v;
+   g+=(dark?"":`<rect x="${(x0+x1)/2-17}" y="${yy+hh/2-9}" width="34" height="18" rx="3" fill="#fff" opacity=".9"/>`)+txt((x0+x1)/2,yy+hh/2,lbl,{a:"middle",db:"middle",fs:S.fs,fill:dark?"#fff":INK,w:700})}acc+=v});
+  g+=txt(m.l-8,yy+hh/2,r.k,{a:"end",db:"middle",fill:S.ink,fs:S.fs})});
+ g+=hLegend(cats.map((c,j)=>[c,sw(fill(j),f("color")?BLUE:null)]),m.l,14,S);return g};
+R.line=(W,H)=>{const S=st(),L=D.line,dec=f("clean"),lab=f("labels"),m={l:f("text")?62:44,r:lab?(W<520?96:130):12,t:12,b:28};
+ const x=lin(1900,2022,m.l,W-m.r),y=lin(0,dec?220:300,H-m.b,m.t);let g=yAxis(S,y,range(0,dec?200:300,50),m.l,W-m.r,f("words")?"Corn yield (bu/acre)":"yield_bush");
+ for(const t of range(1900,2020,20))g+=txt(x(t),H-m.b+16,f("words")&&dec?t+"s":t,{a:"middle"});
+ const sty=[[ORANGE,"2 5",2.6,"c"],[GREEN,"8 5",2.2,"t"],[BLUE,"",2.6,"s"]];
+ const mk=(k,px,py,c)=>k==="c"?`<circle cx="${px}" cy="${py}" r="4.5" fill="#fff" stroke="${c}" stroke-width="1.8"/>`:k==="t"?`<path d="M${px} ${py-5.5}L${px+5} ${py+3.5}L${px-5} ${py+3.5}Z" fill="#fff" stroke="${c}" stroke-width="1.8"/>`:`<rect x="${px-4}" y="${py-4}" width="8" height="8" fill="#fff" stroke="${c}" stroke-width="1.8"/>`;
+ const ends=[];
+ SYS.forEach((s,i)=>{const pts=dec?L.decade[s]:L.yearly[s];const c=f("color")?sty[i][0]:BAD[i];let p="";let prev=null;
+  for(const [a,b] of pts){p+=(p?"L":"M")+x(a).toFixed(1)+" "+y(b).toFixed(1);prev=a}
+  g+=`<path d="${p}" fill="none" stroke="${c}" stroke-width="${f("color")?sty[i][2]:1}" ${f("color")&&sty[i][1]?`stroke-dasharray="${sty[i][1]}"`:""}/>`;
+  if(f("color")&&dec)for(const [a,b] of pts)g+=mk(sty[i][3],x(a),y(b),c);
+  const lp=pts[pts.length-1];ends.push([i,x(lp[0]),y(lp[1]),lp[1]])});
+ if(lab){ends.sort((a,b)=>a[2]-b[2]);let lastY=-99;for(const e of ends){let yy=Math.max(e[2],lastY+(f("text")?34:24));lastY=yy;const nm=f("words")?SYS[e[0]]:CODE[e[0]];
+  g+=txt(e[1]+10,yy-6,nm,{fs:S.fs,fill:S.ink,w:600})+txt(e[1]+10,yy+9,Math.round(e[3])+(f("words")?" bu/acre":""),{fs:S.fs,fill:S.ink2})}}
+ else g+=legend(SYS.map((s,i)=>[f("words")?s:CODE[i],(xx,yy)=>`<line x1="${xx}" x2="${xx+16}" y1="${yy}" y2="${yy}" stroke="${f("color")?sty[i][0]:BAD[i]}" stroke-width="${f("color")?2.4:1.5}" ${f("color")&&sty[i][1]?`stroke-dasharray="${sty[i][1]}"`:""}/>`]),m.l+10,m.t+6,S,true);
+ return g};
+R.pie=(W,H)=>{const S=st(),clean=f("clean"),words=f("words"),lab=f("labels");
+ let items=clean?D.pie.good.map((r,i)=>({k:words?r.k:["C","S","O","H/A"][i],v:r.v})):D.pie.raw.map(r=>({k:words?({CC:"Corn (continuous)",C:"Corn (rotation)",S:"Soybean",O:"Oats",H:"Hay",A:"Alfalfa"})[r.k]:r.k,v:r.v}));
+ const tot=items.reduce((a,b)=>a+b.v,0),GF=[BLUE,GREEN,"url(#pD)","url(#pB)","url(#pX)",ORANGE],CF=["#2b6cc4",BLUE,GREEN,"url(#pD)","url(#pB)","url(#pX)"];
+ const fill=i=>f("color")?(clean?GF[i]:CF[i]):BAD[i];
+ const cx=lab?W/2:Math.min(W*.4,W-150),cy=H/2,r=Math.min(H*.4,(lab?W*.26:W*.3));let a0=clean?-Math.PI/2:-Math.PI/2+.35,g="";
+ const arcs=items.map((it,i)=>{const a1=a0+it.v/tot*2*Math.PI,res={it,i,a0,a1};a0=a1;return res});
+ for(const s of arcs){const mid=(s.a0+s.a1)/2,ex=clean?0:7,ox=Math.cos(mid)*ex,oy=Math.sin(mid)*ex,lg=s.a1-s.a0>Math.PI?1:0;
+  const P=(a,rr)=>[cx+ox+Math.cos(a)*rr,cy+oy+Math.sin(a)*rr],p0=P(s.a0,r),p1=P(s.a1,r);
+  const d=`M${cx+ox} ${cy+oy}L${p0[0]} ${p0[1]}A${r} ${r} 0 ${lg} 1 ${p1[0]} ${p1[1]}Z`;
+  if(!clean)g+=`<path d="${d}" transform="translate(4,5)" fill="#000" opacity=".22"/>`;
+  g+=`<path d="${d}" fill="${fill(s.i)}" stroke="${f("color")?BLUE:"#fff"}" stroke-width="1.5"/>`;
+  if(lab){const q=P(mid,r),q2=P(mid,r+18),right=Math.cos(mid)>=0;const pc=clean?s.it.v:Math.round(100*s.it.v/tot);
+   g+=`<polyline points="${q[0]},${q[1]} ${q2[0]},${q2[1]} ${q2[0]+(right?10:-10)},${q2[1]}" fill="none" stroke="#777"/>`+txt(q2[0]+(right?14:-14),q2[1],s.it.k+"  "+pc+"%",{a:right?"start":"end",db:"middle",fs:S.fs+1,fill:S.ink})}}
+ if(!lab)g+=legend(items.map((it,i)=>[it.k,sw(fill(i),f("color")?BLUE:null)]),cx+r+30,cy-items.length*11,S,true);
+ return g};
+R.box=(W,H)=>{const S=st(),d=D.box,m={l:f("text")?62:44,r:12,t:12,b:f("clean")?44:28},bw=(W-m.l-m.r)/3,y=lin(0,310,H-m.b,m.t);
+ let g=yAxis(S,y,range(0,300,50),m.l,W-m.r,f("words")?"Corn yield (bu/acre)":null);let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+ const q=(a,p)=>{const i=(a.length-1)*p,lo=Math.floor(i);return a[lo]+(a[Math.ceil(i)]-a[lo])*(i-lo)};
+ d.forEach((r,i)=>{const v=r.vals,q1=q(v,.25),q2=q(v,.5),q3=q(v,.75),iq=q3-q1,lo=Math.min(...v.filter(x=>x>=q1-1.5*iq)),hi=Math.max(...v.filter(x=>x<=q3+1.5*iq));
+  const cx=m.l+bw*i+bw/2,w=Math.min(90,bw*.42),fl=f("color")?LB:BAD[i],stc=f("color")?BLUE:BAD[i];
+  g+=`<line x1="${cx}" x2="${cx}" y1="${y(lo)}" y2="${y(q1)}" stroke="${f("color")?BLUE:"#333"}" stroke-width="1.3"/><line x1="${cx}" x2="${cx}" y1="${y(q3)}" y2="${y(hi)}" stroke="${f("color")?BLUE:"#333"}" stroke-width="1.3"/>`;
+  g+=`<line x1="${cx-w/4}" x2="${cx+w/4}" y1="${y(lo)}" y2="${y(lo)}" stroke="${f("color")?BLUE:"#333"}"/><line x1="${cx-w/4}" x2="${cx+w/4}" y1="${y(hi)}" y2="${y(hi)}" stroke="${f("color")?BLUE:"#333"}"/>`;
+  g+=`<rect x="${cx-w/2}" y="${y(q3)}" width="${w}" height="${y(q1)-y(q3)}" fill="${fl}" stroke="${stc}" stroke-width="1.5"/>`;
+  g+=`<line x1="${cx-w/2}" x2="${cx+w/2}" y1="${y(q2)}" y2="${y(q2)}" stroke="${f("color")?INK:"#ff9500"}" stroke-width="${f("color")?3:1}"/>`;
+  if(f("clean"))for(const x of v)g+=`<circle cx="${cx+(rnd()-.5)*w*.55}" cy="${y(x)}" r="3.6" fill="#fff" stroke="${INK}" stroke-width="1.1"/>`;
+  else for(const x of v)if(x<lo||x>hi)g+=`<circle cx="${cx}" cy="${y(x)}" r="3.5" fill="none" stroke="#333"/>`;
+  if(f("labels"))g+=`<rect x="${cx+w/2+4}" y="${y(q2)-10}" width="${f("text")?92:66}" height="20" fill="#fff" opacity=".9"/>`+txt(cx+w/2+8,y(q2),"median "+Math.round(q2),{db:"middle",fs:S.fs,fill:S.ink,w:600});
+  g+=txt(cx,H-m.b+16,f("words")?r.k:r.code,{a:"middle",fill:f("words")?S.ink:S.ink2,fs:S.fs});
+  if(f("clean"))g+=txt(cx,H-m.b+32,"n = "+v.length+" years",{a:"middle",fs:S.fs-1})});
+ return g};
+R.scatter=(W,H)=>{const S=st(),d=D.scatter,m={l:f("text")?62:44,r:12,t:12,b:f("words")?40:26},x=lin(12,36,m.l,W-m.r),y=lin(20,310,H-m.b,m.t);
+ let g=yAxis(S,y,range(50,300,50),m.l,W-m.r,f("words")?"Corn yield (bu/acre)":null);
+ for(const t of range(15,35,5))g+=txt(x(t),H-m.b+15,f("words")?t:t*1000,{a:"middle"});
+ if(f("words"))g+=txt((m.l+W-m.r)/2,H-4,"Plants per acre (thousands)",{a:"middle",fs:S.fs});
+ const C=[ORANGE,GREEN,BLUE],big=f("clean"),hollow=big;
+ const mark=(s,px,py)=>{const c=f("color")?C[s]:BAD[s],fl=hollow?"none":c,sw2=hollow?1.7:0,rr=big?5:2.2;
+  if(!f("color")||s===0)return`<circle cx="${px}" cy="${py}" r="${rr}" fill="${fl}" stroke="${c}" stroke-width="${sw2}"/>`;
+  if(s===1)return`<path d="M${px} ${py-rr*1.2}L${px+rr*1.1} ${py+rr*.8}L${px-rr*1.1} ${py+rr*.8}Z" fill="${fl}" stroke="${c}" stroke-width="${sw2}"/>`;
+  return`<rect x="${px-rr}" y="${py-rr}" width="${rr*2}" height="${rr*2}" fill="${fl}" stroke="${c}" stroke-width="${sw2}"/>`};
+ for(const p of d)g+=mark(p.s,x(p.x),y(p.y));
+ g+=legend(SYS.map((s,i)=>[f("words")?s:CODE[i],(xx,yy)=>mark(i,xx+6,yy)]),m.l+10,m.t+6,S,!f("clean"));
+ if(f("labels")){const lo=d.reduce((a,b)=>b.y<a.y?b:a),hi=d.reduce((a,b)=>b.y>a.y?b:a);
+  g+=`<line x1="${x(lo.x)-6}" y1="${y(lo.y)}" x2="${x(lo.x)-34}" y2="${y(lo.y)}" stroke="#777"/>`+txt(x(lo.x)-38,y(lo.y),lo.yr+": "+Math.round(lo.y)+" bu",{a:"end",db:"middle",fs:S.fs,fill:S.ink});
+  g+=`<line x1="${x(hi.x)-7}" y1="${y(hi.y)+2}" x2="${x(hi.x)-34}" y2="${y(hi.y)+12}" stroke="#777"/>`+txt(x(hi.x)-38,y(hi.y)+14,hi.yr+": "+Math.round(hi.y)+" bu",{a:"end",db:"middle",fs:S.fs,fill:S.ink})}
+ return g};
+R.coef=(W,H)=>{const S=st(),words=f("words");let rows=D.coef.rows.slice();if(f("clean"))rows.sort((a,b)=>b.e-a.e);
+ const short={"C(system, Treatment('Continuous corn'))[T.2-year rotation]":"C(system)[T.2-year rotation]","C(system, Treatment('Continuous corn'))[T.3-year rotation]":"C(system)[T.3-year rotation]","C(fert, Treatment('Not fertilized'))[T.Fertilized]":"C(fert)[T.Fertilized]",decade:"decade"};
+ const m={l:words?(W<520?120:170):(f("text")?190:140),r:f("labels")?(W<520?84:110):14,t:14,b:44},x=lin(-5,82,m.l,W-m.r),rh=(H-m.t-m.b)/rows.length;let g="";
+ for(const t of range(0,80,20))g+=`<line x1="${x(t)}" x2="${x(t)}" y1="${m.t}" y2="${H-m.b}" stroke="${S.grid}"/>`+txt(x(t),H-m.b+16,t,{a:"middle"});
+ g+=txt((m.l+W-m.r)/2,H-6,words?"Change in corn yield (bu/acre), 95% CI":"coef",{a:"middle",fs:S.fs});
+ if(f("clean"))g+=`<line x1="${x(0)}" x2="${x(0)}" y1="${m.t-4}" y2="${H-m.b}" stroke="#555" stroke-width="1.4" stroke-dasharray="5 4"/>`+txt(x(0)+5,m.t+4,"no effect",{fs:S.fs-1,fill:"#555"});
+ rows.forEach((r,i)=>{const yy=m.t+rh*i+rh/2,c=f("color")?BLUE:"#ff3b30",cl=f("color")?BLUE:"#ffd84d";
+  g+=`<line x1="${x(r.lo)}" x2="${x(r.hi)}" y1="${yy}" y2="${yy}" stroke="${cl}" stroke-width="${f("color")?3:1}"/><circle cx="${x(r.e)}" cy="${yy}" r="${f("color")?6:3}" fill="${c}" stroke="#fff" stroke-width="1.5"/>`;
+  if(words){const parts=r.k.split(" (");g+=txt(m.l-10,yy-(parts[1]?7:0),parts[0],{a:"end",db:"middle",fs:S.fs,fill:S.ink,w:600});if(parts[1])g+=txt(m.l-10,yy+9,"("+parts[1],{a:"end",db:"middle",fs:S.fs-1})}
+  else g+=txt(m.l-8,yy,short[r.raw],{a:"end",db:"middle",fs:S.fs-(f("text")?1:2)});
+  if(f("labels"))g+=txt(x(r.hi)+8,yy,(r.e>0?"+":"")+Math.round(r.e)+"  ["+Math.round(r.lo)+", "+Math.round(r.hi)+"]",{db:"middle",fs:S.fs,fill:S.ink})});
+ return g};
+R.me=(W,H)=>{const S=st(),d=D.me,clean=f("clean"),m={l:f("text")?70:44,r:16,t:16,b:28};
+ const y0=clean?-10:40,y1=clean?110:105,x=lin(1955,2021,m.l,W-m.r),y=lin(y0,y1,H-m.b,m.t);
+ let g=yAxis(S,y,range(clean?0:40,100,20),m.l,W-m.r,f("words")?"Extra bu/acre from fertilizer":"dy/dx");
+ for(const t of range(1960,2020,10))g+=txt(x(t),H-m.b+16,t,{a:"middle"});
+ const line=i=>d.map((r,j)=>(j?"L":"M")+x(r[0]).toFixed(1)+" "+y(r[i]).toFixed(1)).join("");
+ const band=line(2)+d.slice().reverse().map(r=>"L"+x(r[0]).toFixed(1)+" "+y(r[3]).toFixed(1)).join("")+"Z";
+ g+=`<path d="${band}" fill="${f("color")?LB:"#ff3b30"}" opacity="${f("color")?1:.12}"/>`;
+ if(clean)g+=`<path d="${line(2)}" fill="none" stroke="${BLUE}" stroke-dasharray="5 4"/><path d="${line(3)}" fill="none" stroke="${BLUE}" stroke-dasharray="5 4"/>`;
+ g+=`<path d="${line(1)}" fill="none" stroke="${f("color")?BLUE:"#ff3b30"}" stroke-width="${f("color")?3:1}"/>`;
+ if(clean)g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y(0)}" y2="${y(0)}" stroke="#555" stroke-width="1.4"/>`+txt(m.l+6,y(0)-7,"0 = fertilizer makes no difference",{fs:S.fs-1,fill:"#555"});
+ if(f("labels"))for(const yr of[1960,2020]){const r=d[yr-1955],px=x(yr),py=y(r[1]);g+=`<circle cx="${px}" cy="${py}" r="4.5" fill="${BLUE}" stroke="#fff" stroke-width="1.5"/>`+`<rect x="${yr<2000?px-4:px-88}" y="${py+12}" width="92" height="20" fill="#fff" opacity=".9"/>`+txt(yr<2000?px:px+2,py+22,yr+": +"+Math.round(r[1]),{a:yr<2000?"start":"end",db:"middle",fs:S.fs+1,fill:S.ink,w:700})}
+ return g};
+
+// tables for the access panel
+const TB={
+ bar:()=>[["Crop system","Average yield (bu/acre)"],D.bar.map(r=>[r.k,r.v])],
+ grouped:()=>[["Crop system","Not fertilized","Fertilized"],D.grouped.map(r=>[r.k,r.a,r.b])],
+ stacked:()=>[["Years",...D.stacked.groups.map(g=>g+" (%)")],D.stacked.rows.map(r=>[r.era,...r.share])],
+ line:()=>[["Decade",...SYS],D.line.decade[SYS[0]].map((p,i)=>[(p[0]-5)+"s",...SYS.map(s=>D.line.decade[s][i][1])])],
+ pie:()=>[["Crop","Share (%)"],D.pie.good.map(r=>[r.k,r.v])],
+ box:()=>[["Crop system","Years","Lowest","Median","Highest"],D.box.map(r=>{const v=r.vals,md=v.length%2?v[(v.length-1)/2]:(v[v.length/2-1]+v[v.length/2])/2;return[r.k,v.length,Math.round(v[0]),Math.round(md),Math.round(v[v.length-1])]})],
+ scatter:()=>[["Year","Crop system","Plants per acre (thousands)","Yield (bu/acre)"],D.scatter.slice().sort((a,b)=>a.yr-b.yr).map(r=>[r.yr,SYS[r.s],r.x,Math.round(r.y)])],
+ coef:()=>[["Term","Estimate","95% CI low","95% CI high"],D.coef.rows.map(r=>[r.k,r.e,r.lo,r.hi])],
+ me:()=>[["Year","Effect (bu/acre)","95% CI low","95% CI high"],D.me.filter(r=>r[0]%5===0).map(r=>[r[0],r[1],r[2],r[3]])]
+};
+function tableHTML(){const [h,rows]=TB[type]();return `<details><summary>Show the data table (${rows.length} rows)</summary><div class="scroll"><table><caption>${esc(T[type].good)}</caption><thead><tr>${h.map(x=>`<th scope="col">${esc(x)}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((c,i)=>i===0?`<th scope="row">${esc(c)}</th>`:`<td class="${typeof c==="number"?"n":""}">${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div></details>`}
+
+const fig=svg.parentElement,frame=document.getElementById("frame");
+function draw(){const W=fig.clientWidth,H=fig.clientHeight;if(!W)return;
+ svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
+ svg.innerHTML=DEFS+`<g font-family="Atkinson Hyperlegible Next, Atkinson Hyperlegible, system-ui, sans-serif">${R[type](W,H)}</g>`;
+ const t=T[type],ct=document.getElementById("ct"),cs=document.getElementById("cs");
+ ct.textContent=f("title")?t.good:t.bad;ct.className="ct "+(f("title")?"good":"bad");cs.textContent=f("title")?t.sub:"";cs.hidden=!f("title");
+ document.getElementById("src").hidden=!f("words");
+ if(f("access")){svg.setAttribute("role","img");svg.setAttribute("aria-label",t.alt);svg.removeAttribute("aria-hidden")}else{svg.removeAttribute("role");svg.removeAttribute("aria-label");svg.setAttribute("aria-hidden","true")}
+}
+function renderAccess(){const a=document.getElementById("access");a.hidden=!f("access");if(!f("access")){a.innerHTML="";return}
+ a.innerHTML=`<h3>Alt text (what a screen reader says)</h3><p>${esc(T[type].alt)}</p><p><button class="btn" type="button" id="copyalt">Copy alt text</button></p>${tableHTML()}`+
+ (type==="scatter"?`<div class="maidr"><h3 style="margin-top:12px">Go further: explore the points with maidr</h3><p>Click the chart below, then use <kbd>←</kbd> <kbd>→</kbd> to step through points. <kbd>T</kbd> text, <kbd>S</kbd> sound, <kbd>B</kbd> braille, <kbd>Ctrl</kbd>+<kbd>/</kbd> help. Made with one line: <code>maidr.show()</code> in Python or R.</p><iframe src="img/scatter_maidr.html" title="Interactive accessible scatter plot made with maidr" loading="lazy"></iframe></div>`:"");
+ a.querySelector("#copyalt").addEventListener("click",async e=>{try{await navigator.clipboard.writeText(T[type].alt);e.target.textContent="Copied"}catch(err){e.target.textContent="Select the text to copy"}setTimeout(()=>e.target.textContent="Copy alt text",1800)})}
+function info(k){if(k==="clean")return CLEAN[type];const o=OVR[type]&&OVR[type][k];return o?[BASE[k][0],o]:BASE[k]}
+const CODE_G={"title": {"py": ["ax.set_title(\"Figure 1\")", "# Say the finding; put years and units underneath\nfig.suptitle(\"{TITLE}\",\n             x=0.02, ha=\"left\", fontsize=16, fontweight=\"bold\")\nax.set_title(\"{SUB}\",\n             loc=\"left\", fontsize=12, color=\"#444444\")"], "r": ["p + labs(title = \"Figure 1\")", "p + labs(title = \"{TITLE}\",\n         subtitle = \"{SUB}\") +\n  theme(plot.title = element_text(face = \"bold\", size = 16),\n        plot.title.position = \"plot\")"]}, "words": {"py": ["ax.set_xlabel(\"plot\")\nax.set_ylabel(\"yield_bush\")", "# Turn spreadsheet codes into words readers know\nnames = {3: \"Continuous corn\", 4: \"2-year rotation\", 5: \"3-year rotation\"}\ndf[\"system\"] = df[\"plot\"].map(names)\nax.set_xlabel(\"Crop system\")\nax.set_ylabel(\"Corn yield (bushels per acre)\")"], "r": ["p + labs(x = \"plot\", y = \"yield_bush\")", "df <- df |> mutate(system = recode(as.character(plot),\n  \"3\" = \"Continuous corn\", \"4\" = \"2-year rotation\", \"5\" = \"3-year rotation\"))\np + labs(x = \"Crop system\", y = \"Corn yield (bushels per acre)\")"]}, "text": {"py": ["plt.rcParams.update({\"font.size\": 7, \"text.color\": \"#b8b8b8\",\n    \"axes.labelcolor\": \"#b8b8b8\",\n    \"xtick.color\": \"#b8b8b8\", \"ytick.color\": \"#b8b8b8\"})", "# At least 12 px, and 4.5:1 contrast or more on white\nplt.rcParams.update({\"font.size\": 13, \"text.color\": \"#191919\",\n    \"axes.labelcolor\": \"#191919\",\n    \"xtick.color\": \"#333333\", \"ytick.color\": \"#333333\"})"], "r": ["p + theme(text = element_text(size = 7, colour = \"grey75\"))", "# At least 12 px, and 4.5:1 contrast or more on white\np + theme_minimal(base_size = 14) +\n  theme(text = element_text(colour = \"grey10\"),\n        axis.text = element_text(colour = \"grey20\"))"]}, "access": {"py": ["fig.savefig(\"chart.png\")   # a picture, and nothing else", "fig.savefig(\"chart.png\", dpi=200)\ndf.to_csv(\"chart_data.csv\", index=False)   # share every number\n\n# Alt text goes where the image is used, e.g. in HTML:\n# <img src=\"chart.png\" alt=\"{ALT}\">"], "r": ["ggsave(\"chart.png\", p)   # a picture, and nothing else", "ggsave(\"chart.png\", p, width = 7, height = 4.5, dpi = 200)\nwrite.csv(df, \"chart_data.csv\", row.names = FALSE)\n\n# In Quarto or R Markdown, add alt text in the chunk options:\n#| fig-alt: \"{ALT}\""]}};
+const CODE_T={"bar": {"color": {"py": ["ax.bar(names, means, color=[\"#f53d3d\", \"#08a036\", \"#9f5d28\"])", "# The bars already have names: one strong color is enough\nax.bar(names, means, color=\"#1757ac\")"], "r": ["ggplot(df, aes(system, yield, fill = system)) + geom_col() +\n  scale_fill_manual(values = c(\"red\", \"green3\", \"sienna\"))", "ggplot(df, aes(system, yield)) +\n  geom_col(fill = \"#1757ac\")"]}, "labels": {"py": ["bars = ax.bar(names, means, color=colors)\nax.legend(bars, names)   # readers match colors to a legend", "bars = ax.bar(names, means, color=\"#1757ac\")\nax.bar_label(bars, fmt=\"%.0f\", padding=4, fontsize=13)\nax.yaxis.set_visible(False)   # the values are on the bars now\nax.spines[[\"left\", \"top\", \"right\"]].set_visible(False)"], "r": ["p + theme(legend.position = \"right\")", "p + geom_text(aes(label = round(yield)), vjust = -0.5, size = 5) +\n  theme(legend.position = \"none\", axis.text.y = element_blank(),\n        panel.grid = element_blank())"]}, "clean": {"py": ["ax.grid(True, color=\"#888888\", linewidth=1.2)\nfor side in ax.spines.values():\n    side.set_linewidth(2)", "ax.grid(False)\nax.spines[[\"top\", \"right\"]].set_visible(False)"], "r": ["p + theme_bw() +\n  theme(panel.grid.major = element_line(colour = \"grey40\"))", "p + theme_minimal() +\n  theme(panel.grid = element_blank())"]}}, "grouped": {"color": {"py": ["ax.bar(x - w/2, no_fert, w, color=\"red\")\nax.bar(x + w/2, fert, w, color=\"green\")", "# Striped vs. solid: the groups differ without color\nax.bar(x - w/2, no_fert, w, color=\"#cfe0f6\", edgecolor=\"#1757ac\",\n       hatch=\"//\", label=\"Not fertilized\")\nax.bar(x + w/2, fert, w, color=\"#1757ac\", label=\"Fertilized\")"], "r": ["geom_col(aes(fill = fert), position = \"dodge\") +\n  scale_fill_manual(values = c(\"red\", \"green3\"))", "library(ggpattern)   # adds pattern fills to ggplot2\ngeom_col_pattern(aes(fill = fert, pattern = fert),\n                 position = position_dodge(0.85), width = 0.8,\n                 colour = \"#1757ac\", pattern_fill = \"#1757ac\",\n                 pattern_colour = NA) +\n  scale_fill_manual(values = c(\"#cfe0f6\", \"#1757ac\")) +\n  scale_pattern_manual(values = c(\"stripe\", \"none\"))"]}, "labels": {"py": ["ax.legend(loc=\"lower right\")   # far from the bars, no values", "for bars in ax.containers:\n    ax.bar_label(bars, fmt=\"%.0f\", padding=3, fontsize=12)\nax.legend(loc=\"upper left\", ncols=2, frameon=False)"], "r": ["p + theme(legend.position = \"bottom\")", "p + geom_text(aes(label = round(yield)),\n              position = position_dodge(0.85), vjust = -0.5) +\n  theme(legend.position = \"top\")"]}, "clean": {"py": ["w = 0.5   # bars touch, edges disappear in grayscale\nax.bar(x - w/2, no_fert, w)\nax.bar(x + w/2, fert, w)", "w = 0.38   # leaves a small gap\nax.bar(x - w/2 - 0.01, no_fert, w, edgecolor=\"white\", linewidth=2)\nax.bar(x + w/2 + 0.01, fert, w, edgecolor=\"white\", linewidth=2)"], "r": ["geom_col(position = \"dodge\")", "geom_col(position = position_dodge(width = 0.85), width = 0.8,\n         colour = \"white\", linewidth = 0.8)"]}}, "stacked": {"color": {"py": ["for crop, color in zip(crops, [\"red\", \"green\", \"orange\"]):\n    ax.bar(eras, shares[crop], bottom=bottom, color=color)", "PAL = [\"#1757ac\", \"#c2570c\", \"#007a5e\"]\nfor crop, color, hatch in zip(crops, PAL, [\"\", \"//\", \"..\"]):\n    ax.bar(eras, shares[crop], bottom=bottom, color=color,\n           hatch=hatch, edgecolor=\"white\", label=crop)\n    bottom += shares[crop].values"], "r": ["geom_col(aes(fill = crop)) +\n  scale_fill_manual(values = c(\"red\", \"green3\", \"orange\"))", "library(ggpattern)\ngeom_col_pattern(aes(fill = crop, pattern = crop), colour = \"white\",\n                 pattern_fill = \"white\", pattern_colour = NA) +\n  scale_fill_manual(values = c(\"#1757ac\", \"#c2570c\", \"#007a5e\")) +\n  scale_pattern_manual(values = c(\"none\", \"stripe\", \"circle\"))"]}, "labels": {"py": ["ax.legend(crops)   # no numbers on the chart", "for bars in ax.containers:\n    ax.bar_label(bars, label_type=\"center\", color=\"white\", fontsize=12,\n                 labels=[f\"{v:.0f}%\" if v >= 5 else \"\" for v in bars.datavalues])"], "r": ["p + theme(legend.position = \"right\")", "p + geom_text(aes(label = ifelse(share >= 5, paste0(round(share), \"%\"), \"\")),\n              position = position_stack(vjust = 0.5), colour = \"white\")"]}, "clean": {"py": ["counts = df.groupby([\"era\", \"crop\"]).size().unstack()\ncounts.plot.bar(stacked=True, ax=ax)   # eras differ in length", "counts = df.groupby([\"era\", \"crop\"]).size().unstack()\nshares = counts.div(counts.sum(axis=1), axis=0) * 100   # percent per era\nshares.plot.bar(stacked=True, ax=ax)\nax.set_ylabel(\"Share of plot-years (%)\")"], "r": ["ggplot(df, aes(era, fill = crop)) + geom_bar()   # raw counts", "ggplot(df, aes(era, fill = crop)) +\n  geom_bar(position = \"fill\") +   # each era adds up to 100%\n  scale_y_continuous(labels = scales::percent) +\n  labs(y = \"Share of plot-years\")"]}}, "line": {"color": {"py": ["for (name, d), c in zip(dec.groupby(\"system\"), [\"red\", \"green\", \"orange\"]):\n    ax.plot(d.decade, d.yield_bu, color=c)", "PAL = [\"#1757ac\", \"#c2570c\", \"#007a5e\"]\nSTYLE = [(\"-\", \"o\"), (\"--\", \"s\"), (\":\", \"^\")]\nfor (name, d), c, (ls, mk) in zip(dec.groupby(\"system\"), PAL, STYLE):\n    ax.plot(d.decade, d.yield_bu, color=c, linestyle=ls, marker=mk,\n            linewidth=2.5, markersize=7)"], "r": ["geom_line(aes(colour = system)) +\n  scale_colour_manual(values = c(\"red\", \"green3\", \"orange\"))", "geom_line(aes(colour = system, linetype = system), linewidth = 1.2) +\n  geom_point(aes(colour = system, shape = system), size = 3) +\n  scale_colour_manual(values = c(\"#1757ac\", \"#c2570c\", \"#007a5e\"))"]}, "labels": {"py": ["ax.legend(loc=\"best\")", "for name, d in dec.groupby(\"system\"):\n    last = d.iloc[-1]\n    ax.annotate(f\"{name}  {last.yield_bu:.0f}\", (last.decade, last.yield_bu),\n                xytext=(8, 0), textcoords=\"offset points\", va=\"center\")\n# no legend needed"], "r": ["p + theme(legend.position = \"right\")", "ends <- dec |> group_by(system) |> slice_max(decade)\np + geom_text(data = ends, aes(label = paste(system, round(yield_bu))),\n              hjust = 0, nudge_x = 1.5) +\n  coord_cartesian(clip = \"off\") +\n  theme(legend.position = \"none\", plot.margin = margin(5, 120, 5, 5))"]}, "clean": {"py": ["# every year, three thin lines that tangle and break\nfor name, d in df.groupby(\"system\"):\n    ax.plot(d.year, d.yield_bu, linewidth=0.8)", "# rotation plots grow corn only every 2nd or 3rd year,\n# so average by decade to show the trend\ndf[\"decade\"] = df.year // 10 * 10\ndec = df.groupby([\"system\", \"decade\"], as_index=False).yield_bu.mean()\nfor name, d in dec.groupby(\"system\"):\n    ax.plot(d.decade, d.yield_bu, linewidth=2.5, marker=\"o\")"], "r": ["ggplot(df, aes(year, yield_bu, colour = system)) +\n  geom_line(linewidth = 0.3)", "df |> mutate(decade = year %/% 10 * 10) |>\n  group_by(system, decade) |>\n  summarise(yield_bu = mean(yield_bu), .groups = \"drop\") |>\n  ggplot(aes(decade, yield_bu, colour = system)) +\n  geom_line(linewidth = 1.2) + geom_point(size = 2.5)"]}}, "pie": {"color": {"py": ["ax.pie(shares, colors=[\"red\", \"green\", \"orange\", \"yellowgreen\"])", "PAL = [\"#1757ac\", \"#c2570c\", \"#007a5e\", \"#cfe0f6\"]\nwedges, _ = ax.pie(shares, colors=PAL,\n                   wedgeprops={\"edgecolor\": \"white\", \"linewidth\": 2})\nfor wedge, hatch in zip(wedges, [\"\", \"//\", \"..\", \"xx\"]):\n    wedge.set_hatch(hatch)"], "r": ["geom_col(aes(fill = crop), width = 1) + coord_polar(\"y\") +\n  scale_fill_manual(values = c(\"red\", \"green3\", \"orange\", \"yellowgreen\"))", "library(ggpattern)\ngeom_col_pattern(aes(fill = crop, pattern = crop), width = 1,\n                 colour = \"white\", pattern_fill = \"white\",\n                 pattern_colour = NA) +\n  coord_polar(\"y\") +\n  scale_fill_manual(values = c(\"#1757ac\", \"#c2570c\", \"#007a5e\", \"#7aa6db\")) +\n  scale_pattern_manual(values = c(\"none\", \"stripe\", \"circle\", \"crosshatch\"))"]}, "labels": {"py": ["ax.pie(shares)\nax.legend(names, loc=\"center left\", bbox_to_anchor=(1, 0.5))", "ax.pie(shares, startangle=90, counterclock=False,\n       labels=[f\"{n}\\n{s:.0f}%\" for n, s in zip(names, shares)],\n       textprops={\"fontsize\": 13})"], "r": ["p + theme(legend.position = \"right\")", "p + geom_text(aes(label = paste0(crop, \"\\n\", round(share), \"%\")),\n              position = position_stack(vjust = 0.5), colour = \"white\") +\n  theme_void() + theme(legend.position = \"none\")"]}, "clean": {"py": ["# 6 raw codes (CC and C are both corn), exploded, with shadows\nax.pie(counts, labels=counts.index, explode=[0.1] * 6, shadow=True)", "merge = {\"CC\": \"Corn\", \"C\": \"Corn\", \"S\": \"Soybean\", \"O\": \"Oats\",\n         \"H\": \"Hay or alfalfa\", \"A\": \"Hay or alfalfa\"}\ncounts = counts.groupby(counts.index.map(merge)).sum()\ncounts = counts.sort_values(ascending=False)   # largest first\nax.pie(counts, labels=counts.index, startangle=90, counterclock=False,\n       wedgeprops={\"edgecolor\": \"white\", \"linewidth\": 2})"], "r": ["ggplot(df, aes(\"\", n, fill = code)) + geom_col() + coord_polar(\"y\")", "df |> mutate(crop = recode(code, CC = \"Corn\", C = \"Corn\", S = \"Soybean\",\n                           O = \"Oats\", H = \"Hay or alfalfa\", A = \"Hay or alfalfa\")) |>\n  count(crop, wt = n) |>\n  mutate(crop = forcats::fct_reorder(crop, n, .desc = TRUE)) |>\n  ggplot(aes(\"\", n, fill = crop)) +\n  geom_col(width = 1, colour = \"white\", linewidth = 1) +\n  coord_polar(\"y\", direction = -1) + theme_void()"]}}, "box": {"color": {"py": ["bp = ax.boxplot(groups, patch_artist=True)\nfor box, c in zip(bp[\"boxes\"], [\"red\", \"green\", \"orange\"]):\n    box.set_facecolor(c)", "ax.boxplot(groups, patch_artist=True,\n           boxprops={\"facecolor\": \"#cfe0f6\", \"edgecolor\": \"#191919\"},\n           medianprops={\"color\": \"#191919\", \"linewidth\": 3})"], "r": ["geom_boxplot(aes(fill = system)) +\n  scale_fill_manual(values = c(\"red\", \"green3\", \"orange\"))", "geom_boxplot(fill = \"#cfe0f6\", colour = \"grey10\") +\n  theme(legend.position = \"none\")"]}, "labels": {"py": ["ax.boxplot(groups)   # readers estimate the median by eye", "for i, g in enumerate(groups, start=1):\n    m = np.median(g)\n    ax.text(i + 0.3, m, f\"median {m:.0f}\", va=\"center\", fontsize=12)"], "r": ["geom_boxplot()", "geom_boxplot() +\n  stat_summary(fun = median, geom = \"text\", hjust = -0.6,\n               aes(label = after_stat(paste(\"median\", round(y)))))"]}, "clean": {"py": ["ax.boxplot(groups)   # hides how many years each box holds", "ax.boxplot(groups, showfliers=False)\nfor i, g in enumerate(groups, start=1):\n    jitter = np.random.uniform(-0.12, 0.12, len(g))\n    ax.scatter(i + jitter, g, s=18, color=\"#191919\", alpha=0.6, zorder=3)\nax.set_xticks(range(1, len(groups) + 1),\n              [f\"{n}\\n(n = {len(g)})\" for n, g in zip(names, groups)])"], "r": ["geom_boxplot()", "geom_boxplot(outlier.shape = NA) +\n  geom_jitter(width = 0.12, alpha = 0.6) +\n  labs(caption = \"Each dot is one year\")"]}}, "scatter": {"color": {"py": ["ax.scatter(df.pop_k, df.yield_bu, s=6,\n           c=df.system.map({\"Continuous corn\": \"red\",\n                            \"2-year rotation\": \"green\",\n                            \"3-year rotation\": \"orange\"}))", "PAL = [\"#1757ac\", \"#c2570c\", \"#007a5e\"]\nfor (name, d), c, mk in zip(df.groupby(\"system\"), PAL, [\"o\", \"^\", \"s\"]):\n    ax.scatter(d.pop_k, d.yield_bu, marker=mk, s=50, label=name,\n               facecolors=\"none\", edgecolors=c, linewidths=1.5)"], "r": ["geom_point(aes(colour = system), size = 0.8) +\n  scale_colour_manual(values = c(\"red\", \"green3\", \"orange\"))", "geom_point(aes(colour = system, shape = system), size = 3, stroke = 1.2) +\n  scale_shape_manual(values = c(1, 2, 0)) +   # hollow circle, triangle, square\n  scale_colour_manual(values = c(\"#1757ac\", \"#c2570c\", \"#007a5e\"))"]}, "labels": {"py": ["# no labels; readers hunt for the interesting points", "top = df.loc[df.yield_bu.idxmax()]\nax.annotate(f\"Highest: {top.year:.0f}, {top.yield_bu:.0f} bu/acre\",\n            (top.pop_k, top.yield_bu), xytext=(-10, 8),\n            textcoords=\"offset points\", ha=\"right\")"], "r": ["p   # no labels", "top <- slice_max(df, yield_bu)\np + geom_text(data = top, hjust = 1.05, vjust = -0.6,\n              aes(label = paste0(\"Highest: \", year, \", \", round(yield_bu), \" bu/acre\")))"]}, "clean": {"py": ["ax.scatter(df.pop_k, df.yield_bu, s=4)   # tiny filled dots pile up", "ax.scatter(df.pop_k, df.yield_bu, s=40, facecolors=\"none\",\n           edgecolors=\"#1757ac\", linewidths=1.2)"], "r": ["geom_point(size = 0.5)", "geom_point(size = 2.5, shape = 21, fill = NA,\n           colour = \"#1757ac\", stroke = 1)"]}, "access": {"py": ["fig.savefig(\"scatter.png\")   # 111 points, no way to read them", "import maidr   # explore by keyboard, sound or braille\nmaidr.save_html(ax, file=\"scatter_maidr.html\")\ndf.to_csv(\"scatter_data.csv\", index=False)\n\n# and alt text where the image is used:\n# <img src=\"scatter.png\" alt=\"{ALT}\">"], "r": ["ggsave(\"scatter.png\", p)", "library(maidr)   # explore by keyboard, sound or braille\nmaidr::show(p)\nwrite.csv(df, \"scatter_data.csv\", row.names = FALSE)\n#| fig-alt: \"{ALT}\""]}}, "coef": {"words": {"py": ["ax.set_yticks(range(len(est)), est.index)\n# C(fert, Treatment('Not fertilized'))[T.Fertilized] ...", "plain = {\n  \"C(system, Treatment('Continuous corn'))[T.2-year rotation]\": \"2-year rotation (vs. continuous corn)\",\n  \"C(system, Treatment('Continuous corn'))[T.3-year rotation]\": \"3-year rotation (vs. continuous corn)\",\n  \"C(fert, Treatment('Not fertilized'))[T.Fertilized]\": \"Fertilized (vs. not fertilized)\"}\nax.set_yticks(range(len(est)), [plain.get(t, t) for t in est.index])\nax.set_xlabel(\"Change in corn yield (bushels per acre)\")"], "r": ["broom::tidy(m, conf.int = TRUE) |>\n  ggplot(aes(estimate, term)) + geom_pointrange(aes(xmin = conf.low, xmax = conf.high))", "plain <- c(`system2-year rotation` = \"2-year rotation (vs. continuous corn)\",\n           `system3-year rotation` = \"3-year rotation (vs. continuous corn)\",\n           fertFertilized = \"Fertilized (vs. not fertilized)\")\nbroom::tidy(m, conf.int = TRUE) |>\n  filter(term %in% names(plain)) |> mutate(term = plain[term]) |>\n  ggplot(aes(estimate, term)) + geom_pointrange(aes(xmin = conf.low, xmax = conf.high)) +\n  labs(x = \"Change in corn yield (bushels per acre)\", y = NULL)"]}, "color": {"py": ["ax.scatter(est, y, c=[\"green\" if p < 0.05 else \"red\" for p in pvals])", "ax.errorbar(est, y, xerr=[est - lo, hi - est], fmt=\"o\", color=\"#191919\",\n            markersize=8, elinewidth=2.5, capsize=0)"], "r": ["geom_pointrange(aes(colour = p.value < 0.05)) +\n  scale_colour_manual(values = c(\"red\", \"green3\"))", "geom_pointrange(aes(xmin = conf.low, xmax = conf.high),\n                colour = \"grey10\", linewidth = 1.2, size = 0.8)"]}, "labels": {"py": ["# readers guess values from the axis", "for i, (b, l, h) in enumerate(zip(est, lo, hi)):\n    ax.text(h + 2, i, f\"{b:.0f} ({l:.0f} to {h:.0f})\", va=\"center\", fontsize=12)"], "r": ["p", "p + geom_text(aes(x = conf.high,\n                  label = sprintf(\"%.0f (%.0f to %.0f)\", estimate, conf.low, conf.high)),\n              hjust = -0.1)"]}, "clean": {"py": ["ax.errorbar(est, range(len(est)), xerr=[est - lo, hi - est], fmt=\"o\")", "order = est.sort_values().index          # sort by size\nest, lo, hi = est[order], lo[order], hi[order]\nax.errorbar(est, range(len(est)), xerr=[est - lo, hi - est], fmt=\"o\")\nax.axvline(0, color=\"#191919\", linewidth=1.5)  # where \"no effect\" is\nax.text(0, len(est) - 0.4, \" no effect\", va=\"bottom\")"], "r": ["ggplot(coefs, aes(estimate, term)) +\n  geom_pointrange(aes(xmin = conf.low, xmax = conf.high))", "coefs |> mutate(term = forcats::fct_reorder(term, estimate)) |>\n  ggplot(aes(estimate, term)) +\n  geom_vline(xintercept = 0, linewidth = 0.8) +\n  annotate(\"text\", x = 0, y = Inf, label = \"no effect\", hjust = -0.1, vjust = 1.5) +\n  geom_pointrange(aes(xmin = conf.low, xmax = conf.high))"]}}, "me": {"words": {"py": ["ax.set_xlabel(\"decade\")\nax.set_ylabel(\"dy/dx\")", "ax.set_xlabel(\"Year\")\nax.set_ylabel(\"Extra corn yield from fertilizer\\n(bushels per acre)\")"], "r": ["p + labs(x = \"decade\", y = \"dy/dx\")", "p + labs(x = \"Year\",\n         y = \"Extra corn yield from fertilizer\\n(bushels per acre)\")"]}, "color": {"py": ["ax.fill_between(x, lo, hi, color=\"#ffb3b3\")\nax.plot(x, y, color=\"#ff6666\")", "ax.fill_between(x, lo, hi, color=\"#cfe0f6\")\nax.plot(x, y, color=\"#191919\", linewidth=2.5)"], "r": ["geom_ribbon(aes(ymin = lo, ymax = hi), fill = \"#ffb3b3\") +\n  geom_line(colour = \"#ff6666\")", "geom_ribbon(aes(ymin = lo, ymax = hi), fill = \"#cfe0f6\") +\n  geom_line(colour = \"grey10\", linewidth = 1.2)"]}, "labels": {"py": ["# readers guess values from the axis", "for yr in [1970, 1995, 2020]:\n    v = me.loc[me.year == yr, \"effect\"].item()\n    ax.annotate(f\"{v:.0f} bu/acre\", (yr, v), xytext=(0, 10),\n                textcoords=\"offset points\", ha=\"center\")"], "r": ["p", "p + geom_text(data = filter(me, year %in% c(1970, 1995, 2020)),\n              aes(label = paste(round(effect), \"bu/acre\")), vjust = -1)"]}, "clean": {"py": ["ax.fill_between(x, lo, hi, alpha=0.3)\nax.plot(x, y)", "ax.fill_between(x, lo, hi, color=\"#cfe0f6\")\nax.plot(x, lo, \"--\", color=\"#1757ac\", linewidth=1)   # band edges\nax.plot(x, hi, \"--\", color=\"#1757ac\", linewidth=1)\nax.plot(x, y, color=\"#191919\", linewidth=2.5)\nax.axhline(0, color=\"#191919\", linewidth=1.5)        # \"no effect\"\nax.text(x.max(), 0, \" no effect\", va=\"center\")"], "r": ["geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.3) + geom_line()", "geom_ribbon(aes(ymin = lo, ymax = hi), fill = \"#cfe0f6\") +\n  geom_line(aes(y = lo), linetype = \"dashed\", colour = \"#1757ac\") +\n  geom_line(aes(y = hi), linetype = \"dashed\", colour = \"#1757ac\") +\n  geom_line(colour = \"grey10\", linewidth = 1.2) +\n  geom_hline(yintercept = 0) +\n  annotate(\"text\", x = Inf, y = 0, label = \"no effect\", hjust = 1.1, vjust = -0.5)"]}}};
+let lang="py";const openCode=new Set();
+const tok=x=>x.split(/(\s+|[(),=\[\]{}:"+*\/|<>-])/).filter(t=>t!=="");
+function lcs(a,b,eq){const n=a.length,m=b.length,d=Array.from({length:n+1},()=>new Int16Array(m+1));
+ for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)d[i][j]=eq(a[i],b[j])?d[i+1][j+1]+1:Math.max(d[i+1][j],d[i][j+1]);
+ const ma=new Array(n).fill(-1);let i=0,j=0;while(i<n&&j<m){if(eq(a[i],b[j])){ma[i]=j;i++;j++}else if(d[i+1][j]>=d[i][j+1])i++;else j++}return ma}
+function markLine(line,ref,cls){if(ref==null)return line.trim()?`<mark class="${cls}">${esc(line)}</mark>`:"";
+ const A=tok(line),B=tok(ref),ma=lcs(A,B,(x,y)=>x===y);let o="",buf="";
+ const flush=()=>{if(buf){o+=buf.trim()?`<mark class="${cls}">${esc(buf)}</mark>`:esc(buf);buf=""}};
+ A.forEach((t,i)=>{if(ma[i]<0)buf+=t;else{flush();o+=esc(t)}});flush();return o}
+function simil(a,b){const A=tok(a).filter(t=>t.trim()),B=tok(b).filter(t=>t.trim());if(!A.length||!B.length)return 0;const ma=lcs(A,B,(x,y)=>x===y);return 2*ma.filter(x=>x>=0).length/(A.length+B.length)}
+function diffHTML(b,a){const L1=b.split("\n"),L2=a.split("\n"),m=lcs(L1,L2,(x,y)=>x.trim()===y.trim());
+ const used2=new Set(m.filter(x=>x>=0)),pair1={},pair2={};
+ L1.forEach((l,i)=>{if(m[i]>=0)return;let best=-1,bs=.35;L2.forEach((r,j)=>{if(used2.has(j)||pair2[j]!=null)return;const v=simil(l,r);if(v>bs){bs=v;best=j}});if(best>=0){pair1[i]=best;pair2[best]=i}});
+ const row=(h,ch,c)=>`<span class="ln${ch?" "+c:""}">${h||" "}</span>`;
+ const hb=L1.map((l,i)=>m[i]>=0?row(esc(l)):row(markLine(l,pair1[i]!=null?L2[pair1[i]]:null,"del"),1,"chd")).join("");
+ const ha=L2.map((l,j)=>used2.has(j)?row(esc(l)):row(markLine(l,pair2[j]!=null?L1[pair2[j]]:null,"ins"),1,"cha")).join("");
+ return [hb,ha]}
+function snip(k){const c=(CODE_T[type]&&CODE_T[type][k])||CODE_G[k];const t=T[type];
+ const fill=x=>x.replace(/\{TITLE\}/g,t.good).replace(/\{SUB\}/g,t.sub).replace(/\{ALT\}/g,t.alt.replace(/"/g,"'"));return c[lang].map(fill)}
+function codeBox(k){const [b,a]=snip(k);const L=[["py","Python (matplotlib)"],["r","R (ggplot2)"]];
+ return `<details class="code" data-k="${k}" ${openCode.has(k)?"open":""}><summary>See it in code</summary>
+ <div class="langs" role="group" aria-label="Language">${L.map(([v,n])=>`<button type="button" class="lg" data-lang="${v}" aria-pressed="${lang===v}">${n}</button>`).join("")}</div>
+ ${(()=>{const [hb,ha]=diffHTML(b,a);return `<div class="cmp"><div><p class="cl bef">Before</p><pre><code>${hb}</code></pre></div><div><p class="cl aft">After <span class="clh">changes are <mark class="ins">underlined</mark></span></p><pre><code>${ha}</code></pre></div></div>`})()}
+ ${lang==="r"?`<p class="cnote">R snippets have not been run yet, so check them before use.</p>`:""}</details>`}
+const GKEY={deut:["color","labels"],trit:["color","labels"],gray:["color","labels"],blur:["text","title","labels"],wash:["text","color","clean"],sr:["access","title","words"]};
+const GNAME={deut:"red-green color blindness",trit:"blue-yellow color blindness",gray:"no color or print",blur:"blurry vision",wash:"projectors and sun",sr:"screen reader users"};
+function renderFixes(){const g=GKEY[sim]||[];const order=[...KEY[type],...g.filter(k=>!KEY[type].includes(k)),...FIXES.filter(k=>!KEY[type].includes(k)&&!g.includes(k))];document.getElementById("fixes").innerHTML=order.map(k=>{const [a,b]=info(k);return `<li class="fix ${f(k)?"on":""}"><label><input type="checkbox" data-k="${k}" ${f(k)?"checked":""}><div><b>${esc(a)}</b><span class="tags">${KEY[type].includes(k)?`<span class="key">Key for this chart</span>`:""}${g.includes(k)?`<span class="key gk">Key for ${esc(GNAME[sim])}</span>`:""}</span></div></label>${codeBox(k)}</li>`}).join("");
+ document.getElementById("count").textContent=on.size+" of 7 fixes applied";}
+document.getElementById("fixes").addEventListener("toggle",e=>{const d=e.target;if(!d.matches||!d.matches("details.code"))return;d.open?openCode.add(d.dataset.k):openCode.delete(d.dataset.k)},true);
+document.getElementById("fixes").addEventListener("click",e=>{const b=e.target.closest(".lg");if(!b)return;const k=b.closest("details").dataset.k;lang=b.dataset.lang;renderFixes();const nb=document.querySelector(`details.code[data-k="${k}"] .lg[data-lang="${lang}"]`);nb&&nb.focus()});
+function whatChanged(){const w=document.getElementById("what-changed");
+ if(!last){w.innerHTML=on.size?"":"<b>This is the “before” chart.</b> Tick a fix below the chart to see what changes and why it matters.";return}
+ const [a,b]=info(last.k);w.innerHTML=last.add?`<b>Applied: ${esc(a)}.</b> ${esc(b)}`:`<b>Removed: ${esc(a)}.</b>`;
+ if(on.size===7)w.innerHTML+=" <b>All seven fixes applied.</b> Compare it with where you started by pressing “Start over”."}
+function pulse(){frame.classList.remove("pulse");void frame.offsetWidth;frame.classList.add("pulse")}
+function update(p){draw();renderAccess();renderFixes();whatChanged();if(typeof applySim==="function"&&sim!=="none")applySim();if(p)pulse()}
+document.getElementById("fixes").addEventListener("change",e=>{const k=e.target.dataset.k;if(!k)return;e.target.checked?on.add(k):on.delete(k);last={k,add:e.target.checked};update(true);
+ const el=document.querySelector(`#fixes input[data-k="${k}"]`);el&&el.focus({preventScroll:true})});
+document.getElementById("all").addEventListener("click",()=>{FIXES.forEach(k=>on.add(k));last=null;update(true);document.getElementById("what-changed").innerHTML="<b>All seven fixes applied.</b> Press “Start over” to compare with the original."});
+document.getElementById("none").addEventListener("click",()=>{on.clear();last=null;update(true)});
+const tabs=document.getElementById("tabs");
+tabs.innerHTML=TYPES.map(([k,l])=>`<button type="button" role="tab" id="tab-${k}" aria-controls="tabpanel" aria-selected="${k===type}" tabindex="${k===type?0:-1}" data-t="${k}">${esc(l)}</button>`).join("");
+function selectTab(k,focus){type=k;on.clear();last=null;tabs.querySelectorAll("button").forEach(b=>{const s=b.dataset.t===k;b.setAttribute("aria-selected",s);b.tabIndex=s?0:-1;if(s&&focus)b.focus()});
+ document.getElementById("tabpanel").setAttribute("aria-labelledby","tab-"+k);update(true)}
+tabs.addEventListener("click",e=>{const b=e.target.closest("button");if(b)selectTab(b.dataset.t)});
+tabs.addEventListener("keydown",e=>{const i=TYPES.findIndex(t=>t[0]===type);let j=null;if(e.key==="ArrowRight")j=(i+1)%TYPES.length;if(e.key==="ArrowLeft")j=(i-1+TYPES.length)%TYPES.length;if(e.key==="Home")j=0;if(e.key==="End")j=TYPES.length-1;if(j!==null){e.preventDefault();selectTab(TYPES[j][0],true)}});
+const SIMS=[
+ ["none","Typical vision","",""],
+ ["deut","Red-green color blindness","url(#f-deut)","The most common type, about 1 in 12 men. In the “before” charts, red, green and brown become nearly the same muddy shade. Try ticking “Don't rely on color alone”."],
+ ["trit","Blue-yellow color blindness","url(#f-trit)","Rarer (about 1 in 10,000). Blue and green run together. For this mode the “before” chart switches to blue, teal and green, a common default set that these readers can't tell apart. Try ticking “Don't rely on color alone”."],
+ ["gray","No color (or a black-and-white printout)","grayscale(1)","Anyone who prints in black and white sees this. Only lightness, patterns and labels are left."],
+ ["blur","Blurry vision","blur(2.6px)","Low vision, or simply no glasses. Small, pale text goes first. Try ticking “Make text large and dark”."],
+ ["wash","Projector or bright sun","contrast(.3) brightness(1.6) saturate(.55)","A classroom projector or a phone outdoors washes out light colors and gray text, and glare hides part of the screen. Try ticking “Make text large and dark”."],
+ ["sr","Screen reader","","What a blind reader hears instead of seeing the chart."]];
+document.getElementById("simopts").innerHTML=SIMS.map(([k,l])=>`<label><input type="radio" name="sim" value="${k}" ${k===sim?"checked":""}> ${esc(l)}</label>`).join("");
+function applySim(){const s=SIMS.find(x=>x[0]===sim),fr=document.getElementById("frame"),sr=document.getElementById("sr");draw();document.getElementById("glare").hidden=sim!=="wash";
+ fr.style.filter=s[2]||"";document.getElementById("simnote").textContent=s[3];
+ if(sim==="sr"){sr.hidden=false;fr.style.filter="";
+  const t=T[type];if(f("access")){const said=(f("title")?"Heading: "+t.good+". ":"")+"Image: "+t.alt;
+   sr.innerHTML=`<p class="hint">Screen reader says:</p><p class="say">“${esc(said)}”</p><button type="button" id="speak">Read it aloud</button><p class="hint">The data table under the chart can also be read cell by cell.</p>`}
+  else{const said=(f("title")?"Heading: "+t.good+". ":(t.bad.length<12?"":""))+"Image.";
+   sr.innerHTML=`<p class="hint">Screen reader says:</p><p class="say">“${esc(said)}”</p><button type="button" id="speak">Read it aloud</button><p class="hint">That's all. With no alt text, a blind reader gets nothing from the chart${f("title")?" except the title":""}. Tick “Add alt text and a data table” and listen again.</p>`}
+  sr.querySelector("#speak").addEventListener("click",()=>{try{speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(said()))}catch(e){sr.querySelector("#speak").textContent="Audio isn't available here"}});
+  function said(){return sr.querySelector(".say").textContent.replace(/[“”]/g,"")}
+ }else{sr.hidden=true;sr.innerHTML="";try{speechSynthesis.cancel()}catch(e){}}}
+document.getElementById("simopts").addEventListener("change",e=>{sim=e.target.value;applySim();renderFixes()});
+const ro=new ResizeObserver(draw);ro.observe(fig);
+update(false);
+
+// checklist
+const cks=[...document.querySelectorAll(".ckc input")],ckn=document.getElementById("ckn");
+const ckUp=()=>{const n=cks.filter(c=>c.checked).length;ckn.textContent=n;document.getElementById("ckbar").style.width=(n/12*100)+"%"};cks.forEach(c=>c.addEventListener("change",ckUp));ckUp();
+
+// code viewer
+const box=document.getElementById("codebox"),code=box.querySelector("code"),stat=document.getElementById("codestat"),cc=document.getElementById("copycode");let cur="";
+document.querySelectorAll("button[data-file]").forEach(b=>b.addEventListener("click",async()=>{stat.textContent="Loading…";try{const r=await fetch(b.dataset.file);if(!r.ok)throw 0;cur=await r.text();code.textContent=cur;box.hidden=false;cc.hidden=false;stat.textContent=cur.split("\n").length+" lines"}catch(e){stat.textContent="Could not load the script."}}));
+const SECS=[["what","What is accessibility, and who is it for?"],["studio","Try a makeover"],["checklist","Checklist"],["tools","Free tools"],["about","Data and code"]];
+const nav=document.getElementById("secnav");
+nav.innerHTML=SECS.map(([k,l],i)=>`<a href="#${k}"><span class="n">${i+1}</span>${esc(l)}</a>`).join("");
+function route(scroll){const h=location.hash.slice(1);if(!SECS.some(x=>x[0]===h)&&document.querySelector(".view.active"))return;const k=SECS.some(x=>x[0]===h)?h:"what";
+ document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id===k));
+ nav.querySelectorAll("a").forEach(a=>{if(a.getAttribute("href")==="#"+k)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
+ if(scroll)requestAnimationFrame(()=>{const top=document.querySelector(".layout").getBoundingClientRect().top+window.scrollY;if(window.scrollY>top)window.scrollTo(0,top);const h2=document.querySelector("#"+k+" h2");if(h2){h2.tabIndex=-1;h2.focus({preventScroll:true})}});
+ if(k==="studio")draw()}
+window.addEventListener("hashchange",()=>route(true));route(false);
+cc.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(cur);cc.textContent="Copied"}catch(e){cc.textContent="Select the text to copy"}setTimeout(()=>cc.textContent="Copy code",1800)});
+}
+</script>
+</body>
+</html>
