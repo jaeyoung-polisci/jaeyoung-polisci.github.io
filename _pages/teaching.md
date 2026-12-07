@@ -103,6 +103,13 @@ show_date: false
 .cert-row .desc { margin-top: 3px; line-height: 1.55; }
 .cert-row a { text-decoration: none; border-bottom: 1px solid transparent; }
 .cert-row a:hover { border-bottom-color: currentColor; }
+.cert-row .cert-title { font-weight: 500; }
+.cert-row .cert-links {
+  grid-column: 1 / 3;
+  margin-top: 6px;
+  font-size: 0.78rem;
+}
+.cert-row .cert-links a { margin-right: 14px; white-space: nowrap; }
 
 /* "More comments" toggle */
 .more-quotes summary {
@@ -430,21 +437,24 @@ show_date: false
 
 <div class="course-list" markdown="0">
   <div class="cert-row">
-    <a href="/files/graduate_teacher_certificate.pdf">Graduate Teacher Certificate</a>
+    <span class="cert-title">Graduate Teacher Certificate</span>
     <span class="course-term">May 2026</span>
     <span class="issuer">Center for Innovation in Teaching &amp; Learning (CITL), UIUC</span>
     <span class="desc">Requires a pre-semester teaching development program, at least two semesters of teaching at Illinois, a classroom observation with a written reflection, early and end-of-semester student feedback in two semesters, and at least six hours of teaching workshops.</span>
+    <span class="cert-links"><a href="/files/graduate_teacher_certificate.pdf" target="_blank" rel="noopener">View certificate (PDF)</a><a href="https://citl.illinois.edu/earn-teaching-certificate/graduate-teacher-certificate" target="_blank" rel="noopener">View full description ↗</a></span>
   </div>
   <div class="cert-row">
-    <a href="/files/online_teaching_certificate.pdf">Master Course in Online Teaching</a>
+    <span class="cert-title">Master Course in Online Teaching</span>
     <span class="course-term">December 2025</span>
     <span class="issuer">Center for Innovation in Teaching &amp; Learning (CITL), UIUC</span>
     <span class="desc">A four-module course on online and hybrid teaching: backward course design, building a learning community, scaffolding instruction, and sustaining student motivation, with a completed deliverable for each module.</span>
+    <span class="cert-links"><a href="/files/online_teaching_certificate.pdf" target="_blank" rel="noopener">View certificate (PDF)</a><a href="https://citl.illinois.edu/earn-teaching-certificate/master-course-online-teaching-mcot" target="_blank" rel="noopener">View full description ↗</a></span>
   </div>
   <div class="cert-row">
-    <a href="/files/mentoring_certificate.pdf">Graduate College Mentoring Certificate</a>
+    <span class="cert-title">Graduate College Mentoring Certificate</span>
     <span class="course-term">July 2026</span>
     <span class="issuer">Graduate College, UIUC</span>
     <span class="desc">Recognizes a sustained research mentoring relationship (at least 15 mentor&ndash;mentee meetings), three hours of mentorship training, and a written mentoring philosophy with reflections on inclusive mentoring.</span>
+    <span class="cert-links"><a href="/files/mentoring_certificate.pdf" target="_blank" rel="noopener">View certificate (PDF)</a><a href="https://grad.illinois.edu/professional-development/graduate-college-mentoring-certificate" target="_blank" rel="noopener">View full description ↗</a></span>
   </div>
 </div>
