@@ -17,7 +17,7 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:16px}
-body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.6 "Source Sans",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 "Source Sans",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
 a{color:var(--blue);text-underline-offset:3px}
 :focus-visible{outline:3px solid #f2b705;outline-offset:2px}
 .skip{position:absolute;left:-999px;top:8px;background:#f2b705;color:#111;padding:8px 14px;z-index:9}.skip:focus{left:16px}
@@ -26,8 +26,8 @@ a{color:var(--blue);text-underline-offset:3px}
 h1{font-size:clamp(36px,5.5vw,54px);line-height:1.05;letter-spacing:-.02em;margin:0 0 16px;font-weight:800;text-wrap:balance;max-width:16ch}
 h2{font-size:clamp(34px,3.4vw,38px);line-height:1.1;letter-spacing:-.01em;margin:0 0 12px;text-wrap:balance}
 h3{font-size:20px;line-height:1.25;margin:0 0 6px}
-p{max-width:66ch;margin:0 0 14px}
-.lede{font-size:clamp(19px,2.1vw,22px);color:var(--ink2);max-width:52ch}
+p{margin:0 0 14px;line-height:1.5;overflow-wrap:break-word}
+.lede{font-size:clamp(19px,2.1vw,22px);color:var(--ink2)}
 .draft{font-size:16px;color:var(--ink2);border:1px solid var(--line);border-radius:999px;padding:3px 12px;display:inline-block}
 header.band{padding-bottom:18px}
 .layout{display:grid;grid-template-columns:250px minmax(0,1fr);border-top:1px solid var(--line)}
@@ -44,7 +44,7 @@ h2.sub{margin-top:52px;padding-top:28px;border-top:1px solid var(--line)}
 @media(max-width:620px){.layout{grid-template-columns:minmax(0,1fr)}.secnav{position:sticky;top:0;z-index:5;border-right:0;border-bottom:1px solid var(--line)}
 .secnav>div{position:static;flex-direction:row;overflow-x:auto;padding:6px 10px;max-height:none}.secnav a{flex:none;border-left:0;border-bottom:3px solid transparent;border-radius:0}.secnav a[aria-current=page]{border-bottom-color:#1757ac}}
 .view{display:none;min-height:60vh}.view.active{display:block}
-.next{margin-top:34px;max-width:none;text-align:right}
+.next{margin-top:34px;text-align:right}
 .nextbtn{display:inline-flex;align-items:center;min-height:48px;padding:8px 20px;border-radius:10px;background:#1757ac;color:#fff;text-decoration:none;font-weight:700}
 .who{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:20px}
 .wc{border:1px solid var(--line);border-radius:12px;padding:18px 20px;background:var(--bg)}
@@ -56,7 +56,7 @@ h2.sub{margin-top:52px;padding-top:28px;border-top:1px solid var(--line)}
 .gloss h3{margin:0 0 8px}
 .gloss dl{display:grid;grid-template-columns:minmax(0,12em) minmax(0,1fr);gap:8px 18px;margin:0}
 .gloss dt{font-weight:700}.gloss dd{margin:0;font-size:16px}
-.note2{margin-top:18px;font-size:17px;max-width:75ch;padding:14px 18px;border-inline-start:4px solid #e5a400;border-radius:6px;background:light-dark(#fff7df,#30281a)}
+.note2{margin-top:18px;font-size:17px;padding:14px 18px;border-inline-start:4px solid #e5a400;border-radius:6px;background:light-dark(#fff7df,#30281a)}
 .note2 strong{display:block;margin-bottom:4px;font-size:18px}
 .note2 strong span{color:light-dark(#805000,#ffd365)}
 .soft{background:var(--soft)}
@@ -64,11 +64,11 @@ h2.sub{margin-top:52px;padding-top:28px;border-top:1px solid var(--line)}
 .card{background:var(--bg);border-radius:10px;padding:18px 20px;border:1px solid var(--line)}
 .card .big{font-size:30px;font-weight:800;line-height:1.1;color:var(--blue);margin-bottom:6px}
 .card p{margin:0;font-size:16px}
-.goodnews{margin-top:22px;font-size:18px;max-width:70ch}
+.goodnews{margin-top:22px;font-size:18px}
 details.more{margin-top:18px}
 summary{cursor:pointer;color:var(--blue);font-weight:600;min-height:44px;display:flex;align-items:center}
 .scroll{overflow-x:auto}
-.data-table>summary{display:list-item;line-height:1.4;padding-block:10px;font-size:18px}
+.data-table>summary{display:list-item;line-height:1.5;padding-block:10px;font-size:18px}
 table{border-collapse:collapse;font-size:16px;margin:6px 0 10px}
 caption{text-align:left;font-weight:600;color:var(--ink2);padding-bottom:6px}
 th,td{border-bottom:1px solid var(--line);padding:6px 12px;text-align:left;vertical-align:top}
@@ -90,8 +90,8 @@ details.code summary{cursor:pointer;font-size:16px;font-weight:600;color:var(--b
 .lg{font:inherit;font-size:16px;min-height:36px;padding:4px 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
 .lg[aria-pressed=true]{background:#1757ac;border-color:#1757ac;color:#fff}
 .cmp{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
-.cmp pre{margin:0;font-size:16px;line-height:1.6;max-height:none;overflow:visible;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bg);padding:10px 12px}
-.cmp .ln{display:block;padding-left:10px;border-left:3px solid transparent;min-height:1.6em}
+.cmp pre{margin:0;font-size:16px;line-height:1.5;max-height:none;overflow:visible;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bg);padding:10px 12px}
+.cmp .ln{display:block;padding-left:10px;border-left:3px solid transparent;min-height:1.5em}
 .cmp .ln.cha{border-left-color:#0b6e3f}.cmp .ln.chd{border-left-color:#a4262c}
 mark.ins{background:#dcf2e4;color:inherit;text-decoration:underline 2px #0b6e3f;text-underline-offset:3px;border-radius:2px}
 mark.del{background:#fbe3e3;color:inherit;text-decoration:line-through 1.5px #a4262c;border-radius:2px}
@@ -101,7 +101,7 @@ mark.del{background:#fbe3e3;color:inherit;text-decoration:line-through 1.5px #a4
 
 .fix label{display:grid;grid-template-columns:26px minmax(0,1fr);gap:10px;padding:9px 4px;cursor:pointer;align-items:center;min-height:46px}
 .fix input{width:22px;height:22px;margin:0;accent-color:#1757ac}
-.fix b{display:block;font-size:17px;line-height:1.3}
+.fix b{display:block;font-size:17px;line-height:1.5}
 .fix.on b{color:var(--blue)}
 .tags{display:flex;flex-wrap:wrap;gap:4px}.key.gk{color:#123f7d;background:#dde9f9}
 .key{display:inline-block;margin-top:3px;font-size:12.5px;font-weight:700;color:#7a4a00;background:#fdf0c8;border-radius:4px;padding:1px 7px}
@@ -110,7 +110,7 @@ button.btn{font:inherit;font-size:16px;min-height:44px;padding:6px 16px;border-r
 button.btn[data-file][aria-pressed=true],button.btn.solid{background:#1757ac;color:#fff}
 .count{font-size:16px;color:var(--ink2)}
 .frame{background:#fff;color:#191919;border-radius:12px;border:1px solid var(--line);padding:clamp(14px,2vw,24px)}
-.ct{font-weight:800;line-height:1.2;margin:0 0 2px}
+.ct{font-weight:800;line-height:1.5;margin:0 0 2px}
 .cs{margin:0 0 6px;font-size:16px;color:#555}
 .ct.bad{font-weight:400;font-size:12px;color:#b8b8b8;text-align:center}
 .ct.good{font-size:clamp(17px,2vw,20px)}
@@ -128,18 +128,18 @@ button.btn[data-file][aria-pressed=true],button.btn.solid{background:#1757ac;col
 .simopts label{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--line);border-radius:999px;padding:5px 12px 5px 8px;font-size:16px;cursor:pointer;min-height:40px;background:var(--bg)}
 .simopts input{width:18px;height:18px;margin:0;accent-color:#1757ac}
 .simopts label:has(input:checked){border-color:#1757ac;background:var(--soft);font-weight:700}
-.simnote{font-size:16px;color:var(--ink2);margin:8px 0 0;max-width:none;min-height:1.5em}
+.simnote{font-size:16px;color:var(--ink2);margin:8px 0 0;min-height:1.5em}
 .sr{position:absolute;inset:0;z-index:2;background:#11161d;color:#f3f5f8;border-radius:12px;padding:clamp(18px,3vw,32px);display:flex;flex-direction:column;justify-content:center;gap:12px;font-size:17px}
 .sr[hidden],.glare[hidden]{display:none}
 .glare{position:absolute;inset:0;z-index:1;pointer-events:none;border-radius:12px;background:radial-gradient(ellipse 55% 60% at 50% 50%,rgba(255,255,255,.92),rgba(255,255,255,.55) 45%,rgba(255,255,255,0) 75%)}
-.sr .say{font-size:clamp(18px,2.2vw,22px);line-height:1.45;max-width:60ch}
-.sr .hint{font-size:16px;color:#c3cad4;max-width:60ch}
+.sr .say{font-size:clamp(18px,2.2vw,22px);line-height:1.5}
+.sr .hint{font-size:16px;color:#c3cad4}
 .sr button{align-self:flex-start;background:#f2b705;color:#111;border:0;border-radius:8px;font:inherit;font-weight:700;font-size:16px;min-height:44px;padding:6px 18px;cursor:pointer}
 .what{margin-top:12px;border-left:4px solid #f2b705;background:var(--panel);padding:10px 14px;border-radius:0 8px 8px 0;font-size:16px;min-height:48px}
 .what b{color:var(--ink)}
 .access{margin-top:14px;border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--panel)}
 .access h3{font-size:16px;margin:0 0 4px}
-.access p{font-size:16px;margin:0 0 8px;max-width:none}
+.access p{font-size:16px;margin:0 0 8px}
 .maidr iframe{width:100%;height:520px;border:1px solid var(--line);border-radius:8px;background:#fff;margin-top:8px}
 kbd{font:inherit;font-size:16px;border:1px solid var(--ink2);border-bottom-width:2px;border-radius:4px;padding:0 5px;white-space:nowrap}
 /* checklist */
@@ -152,8 +152,8 @@ kbd{font:inherit;font-size:16px;border:1px solid var(--ink2);border-bottom-width
 .ckc label{display:grid;grid-template-columns:22px minmax(0,1fr);gap:8px;padding:10px 14px;border-top:1px solid var(--line);cursor:pointer;align-items:start}
 .ckc label:first-of-type{border-top:0}
 .ckc input{width:20px;height:20px;margin:1px 0 0;accent-color:#1757ac}
-.ckc b{display:block;font-size:16px;line-height:1.3}
-.ckc span{display:block;font-size:16px;color:var(--ink2);line-height:1.35;margin-top:2px}
+.ckc b{display:block;font-size:16px;line-height:1.5}
+.ckc span{display:block;font-size:16px;color:var(--ink2);line-height:1.5;margin-top:2px}
 .ckc label:has(input:checked) b{text-decoration:line-through;text-decoration-color:#1757ac}
 table.howto{font-size:16px}
 .grp h3{font-size:18px;margin:14px 0 4px;color:var(--blue)}
@@ -161,7 +161,7 @@ table.howto{font-size:16px}
 .ci label{display:grid;grid-template-columns:26px minmax(0,1fr);gap:10px;cursor:pointer}
 .ci input{width:22px;height:22px;margin:2px 0 0;accent-color:#1757ac}
 .ci b{font-size:16.5px}
-.ci .q{display:block;font-size:16px;color:var(--ink2);line-height:1.45}
+.ci .q{display:block;font-size:16px;color:var(--ink2);line-height:1.5}
 .ci details{margin-left:36px;font-size:16px}
 .ci details summary{min-height:32px;font-size:16px}
 .ci details p{margin:0 0 4px;font-size:16px}
@@ -181,7 +181,7 @@ table.howto{font-size:16px}
 .tools p{margin:2px 0 0;font-size:16px}
 .warn{border:2px solid #f2b705;border-radius:10px;padding:16px 20px}
 .warn p{font-size:16px}
-pre{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px;font-size:16px;line-height:1.45;max-height:480px;overflow:auto}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px;font-size:16px;line-height:1.5;max-height:480px;overflow:auto}
 footer{border-top:1px solid var(--line);font-size:16px;color:var(--ink2)}
 footer li{margin:4px 0}
 @media(max-width:1000px){.ck4,.tgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -195,14 +195,14 @@ h1,h2,h3{font-family:Montserrat,system-ui,sans-serif}
 .fix b,.sim legend{font-size:18px}
 .key{font-size:15px;max-width:100%;overflow-wrap:anywhere}
 .src{font-size:16px}
-.stick .what,.simnote,.cs,.count,.access p{font-size:17px;line-height:1.4}
+.stick .what,.simnote,.cs,.count,.access p{font-size:17px;line-height:1.5}
 .ct.good{font-size:22px}
 .sim{min-inline-size:0}
 .sr{justify-content:safe center;overflow:auto}
 #src[hidden],#cs[hidden]{display:block;visibility:hidden}
 .fix label{align-items:start;padding:10px}
 .gk[hidden]{display:none}
-.tags{min-height:29px;line-height:1.35;align-content:flex-start}
+.tags{min-height:29px;line-height:1.5;align-content:flex-start}
 .simopts input{flex:none}
 .fig{overflow-x:auto;overflow-y:hidden}
 .fig svg{min-width:var(--plot-width);overflow:visible}
@@ -369,7 +369,6 @@ h1,h2,h3{font-family:Montserrat,system-ui,sans-serif}
    <li>“Fertilized” means plots that received the experiment's soil treatment (manure, lime and fertilizer). Subplots harvested together are averaged. The coefficient plot is a teaching example.</li>
    <li>Checklist based on <a href="https://chartability.fizz.studio/">Chartability</a> by Frank Elavsky, Cynthia Bennett and Dominik Moritz.</li>
    <li><a href="https://github.com/xability/maidr">maidr</a> is developed at the University of Illinois School of Information Sciences.</li>
-  </ul>
  </div>
  <div>
   <h2>Make these charts yourself</h2>
